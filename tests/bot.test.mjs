@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import {
   TOTAL_GITA_VERSES,
   GITA_VERSE_COUNTS,
   GITA_AUTHORS,
+  CREATOR_NAME,
+  CREATOR_URL,
+  BOT_SHORT_DESCRIPTION,
+  BOT_DESCRIPTION,
   getDailyGitaRef,
   stepGitaRef,
 } from '../tgcloud/lib/constants.js';
@@ -15,6 +21,8 @@ import {
 } from '../tgcloud/lib/parser.js';
 import {
   escapeHtml,
+  formatWelcomeMessage,
+  formatAboutMessage,
   formatGitaVerseCard,
   formatUpanishadMantraCard,
   formatVedaMantraCard,
@@ -179,6 +187,41 @@ test('keyboards: every callback_data <= 64 bytes and web_app gated to private ch
 
   const searchTxt = formatSearchResultsCard('karma', [{ collection: 'bhagavad-gita', title: 'Gita 2.47', snippet: 'Test' }], 0);
   assert.ok(searchTxt.includes('karma'));
+});
+
+test('runtime safety & creator metadata: no dynamic imports in tgcloud and valid profile lengths', () => {
+  function walk(dir) {
+    const out = [];
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) out.push(...walk(full));
+      else if (ent.name.endsWith('.js')) out.push(full);
+    }
+    return out;
+  }
+
+  for (const file of walk(path.resolve('tgcloud'))) {
+    const src = fs.readFileSync(file, 'utf8');
+    assert.equal(/\bimport\s*\(/.test(src), false, `Dynamic import() unsupported in tgcloud isolate: ${file}`);
+  }
+
+  assert.ok(BOT_SHORT_DESCRIPTION.length <= 120, `Short desc too long: ${BOT_SHORT_DESCRIPTION.length}`);
+  assert.ok(BOT_DESCRIPTION.length <= 512, `Description too long: ${BOT_DESCRIPTION.length}`);
+
+  const welcome = formatWelcomeMessage('Arjuna', 'ARBhagavadGitaBot', {
+    dailyRef: { chapter: 2, verse: 47 },
+    user: { langPref: 'both', gitaAuthor: 'siva', dailySub: false, dailyHourUtc: 2 },
+    bookmarkCount: 3,
+  });
+  assert.ok(welcome.includes(CREATOR_NAME));
+  assert.ok(welcome.includes(CREATOR_URL));
+
+  const about = formatAboutMessage({ username: 'ARBhagavadGitaBot' });
+  assert.ok(about.includes(CREATOR_NAME));
+  assert.ok(about.includes(CREATOR_URL));
+
+  const kb = homeKeyboard({ isPrivate: true, webAppUrl: 'https://app9020097346.tgcloud.ai/' });
+  assert.ok(kb.inline_keyboard.flat().some((b) => b.url === CREATOR_URL));
 });
 
 test('live Vedic Scriptures API contract check across all 6 collections', async () => {

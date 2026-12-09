@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0f111a" />
+    <meta name="theme-color" id="meta-theme-color" content="#231710" />
     <title>Vedic Scriptures · Interactive Reader</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,42 +17,57 @@
     <link rel="stylesheet" href="/styles.css" />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
-  <body>
+  <body data-scale="md">
     <div class="ambient-bg" aria-hidden="true">
       <div class="orb orb-1"></div>
       <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
     </div>
 
     <div class="app-shell">
       <aside class="sidebar" aria-label="Primary Navigation">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">ॐ</div>
-          <div>
-            <h1>Vedic Scriptures</h1>
-            <p>Open Sanskrit Library</p>
+        <div>
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">ॐ</div>
+            <div>
+              <h1>Vedic Scriptures</h1>
+              <p>Desert Sand Edition</p>
+            </div>
           </div>
+
+          <nav class="nav-list" id="desktop-nav">
+            <button type="button" class="nav-btn active" data-tab="explore">
+              <span class="nav-icon" aria-hidden="true">🪷</span>
+              <span>Explore</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="reader">
+              <span class="nav-icon" aria-hidden="true">📖</span>
+              <span>Reader</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="search">
+              <span class="nav-icon" aria-hidden="true">🔍</span>
+              <span>Search</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="saved">
+              <span class="nav-icon" aria-hidden="true">🔖</span>
+              <span>Saved &amp; Prefs</span>
+            </button>
+          </nav>
         </div>
 
-        <nav class="nav-list" id="desktop-nav">
-          <button type="button" class="nav-btn active" data-tab="explore">
-            <span class="nav-icon">🪷</span>
-            <span>Explore</span>
-          </button>
-          <button type="button" class="nav-btn" data-tab="reader">
-            <span class="nav-icon">📖</span>
-            <span>Reader</span>
-          </button>
-          <button type="button" class="nav-btn" data-tab="search">
-            <span class="nav-icon">🔍</span>
-            <span>Search</span>
-          </button>
-          <button type="button" class="nav-btn" data-tab="saved">
-            <span class="nav-icon">🔖</span>
-            <span>Saved &amp; Prefs</span>
-          </button>
-        </nav>
-
         <div class="sidebar-footer">
+          <button
+            type="button"
+            class="creator-mini-btn"
+            data-open-url="https://t.me/Ashlynn_Repository"
+          >
+            <span class="creator-dot"></span>
+            <div>
+              <strong>Ashlynn Repository</strong>
+              <small>Bot &amp; Mini App Creator</small>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </button>
           <div class="status-pill" id="sync-badge">
             <span class="dot"></span>
             <span>Vedic Scriptures API</span>
@@ -64,9 +79,17 @@
         <header class="topbar">
           <div class="topbar-brand">
             <span class="brand-mark-sm" aria-hidden="true">ॐ</span>
-            <span class="topbar-title" id="topbar-title">Vedic Scriptures</span>
+            <div class="topbar-meta">
+              <span class="topbar-title" id="topbar-title">Vedic Scriptures</span>
+              <span class="topbar-sub">Gita · 108 Upanishads · 4 Vedas</span>
+            </div>
           </div>
           <div class="topbar-actions">
+            <div class="scale-switch" role="group" aria-label="Text size">
+              <button type="button" class="scale-btn" data-set-scale="sm" title="Smaller text">A-</button>
+              <button type="button" class="scale-btn active" data-set-scale="md" title="Default text">A</button>
+              <button type="button" class="scale-btn" data-set-scale="lg" title="Larger text">A+</button>
+            </div>
             <button
               type="button"
               class="icon-btn"
@@ -80,7 +103,7 @@
               type="button"
               class="icon-btn"
               id="btn-theme-toggle"
-              title="Toggle Light / Dark Theme"
+              title="Toggle Desert Sand Light / Dark"
               aria-label="Toggle Light or Dark Theme"
             >
               ◐
@@ -126,21 +149,46 @@
                   placeholder="Jump or search: 2.47, isha 1, rigveda 1.1.1, karma…"
                   autocomplete="off"
                 />
-                <button type="submit" class="btn btn-primary">Go →</button>
+                <button type="submit" class="btn btn-primary">Explore →</button>
               </form>
             </div>
 
             <div class="section-head">
               <h3>Six Open Collections</h3>
-              <span class="muted">Tap any scripture to explore</span>
+              <span class="muted">Tap any scripture to read</span>
             </div>
             <div class="collections-grid" id="collections-grid"></div>
 
             <div id="continue-section" hidden>
               <div class="section-head">
                 <h3>Continue Reading</h3>
+                <span class="muted">Recent passages</span>
               </div>
               <div class="history-chips" id="history-chips"></div>
+            </div>
+
+            <div class="creator-banner glass">
+              <div class="creator-banner-copy">
+                <span class="creator-eyebrow">✨ Creator &amp; Community</span>
+                <h4>Ashlynn Repository</h4>
+                <p>Built on Telegram Serverless with the open Vedic Scriptures API.</p>
+              </div>
+              <div class="creator-banner-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-open-url="https://t.me/Ashlynn_Repository"
+                >
+                  📢 @Ashlynn_Repository ↗
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-soft"
+                  data-open-url="https://github.com/Itz-Ashlynn/BhagavadGitaBot"
+                >
+                  💻 GitHub
+                </button>
+              </div>
             </div>
           </section>
 
@@ -159,13 +207,15 @@
                 <div class="picker-slot" id="picker-slot"></div>
               </div>
               <div class="reader-step-bar">
-                <button type="button" class="btn btn-soft" id="btn-prev-verse">
+                <button type="button" class="btn btn-soft step-btn" id="btn-prev-verse">
                   ← Prev
                 </button>
-                <button type="button" class="chip" id="btn-toggle-drawer" title="Browse Chapters or Works">
-                  📚 <span id="step-label">2.47</span>
+                <button type="button" class="chip drawer-trigger" id="btn-toggle-drawer" title="Browse Chapters or Works">
+                  <span>📚</span>
+                  <span class="step-label" id="step-label">2.47</span>
+                  <span class="drawer-caret" aria-hidden="true">▾</span>
                 </button>
-                <button type="button" class="btn btn-soft" id="btn-next-verse">
+                <button type="button" class="btn btn-soft step-btn" id="btn-next-verse">
                   Next →
                 </button>
               </div>
@@ -194,7 +244,7 @@
                 />
                 <button type="submit" class="btn btn-primary">Search</button>
               </form>
-              <div class="chip-row" id="search-scopes">
+              <div class="chip-row scroll-chips" id="search-scopes">
                 <button type="button" class="chip active" data-scope="all">All</button>
                 <button type="button" class="chip" data-scope="bhagavad-gita">Gita</button>
                 <button type="button" class="chip" data-scope="upanishads">Upanishads</button>
@@ -204,7 +254,7 @@
                 <button type="button" class="chip" data-scope="atharvaveda">Atharvaveda</button>
               </div>
               <div class="chip-row suggestions">
-                <span class="muted">Try:</span>
+                <span class="muted">Popular:</span>
                 <button type="button" class="chip suggestion" data-q="2.47">2.47</button>
                 <button type="button" class="chip suggestion" data-q="karma">karma</button>
                 <button type="button" class="chip suggestion" data-q="isha 1">isha 1</button>
@@ -219,7 +269,10 @@
           <!-- Saved & Preferences View -->
           <section class="view" id="view-saved" aria-label="Bookmarks and Preferences">
             <div class="prefs-card glass">
-              <h3>⚙️ Reader &amp; Daily Preferences</h3>
+              <div class="section-head" style="margin:0">
+                <h3>⚙️ Reader &amp; Daily Preferences</h3>
+                <span class="muted" id="prefs-status"></span>
+              </div>
               <div class="prefs-grid">
                 <label class="field">
                   <span>Display Language</span>
@@ -249,7 +302,6 @@
                 <button type="button" class="btn btn-primary" id="btn-save-prefs">
                   Save Preferences
                 </button>
-                <span class="muted" id="prefs-status"></span>
               </div>
             </div>
 
@@ -258,24 +310,48 @@
               <span class="muted" id="bookmarks-count">0 saved</span>
             </div>
             <div class="results-list" id="bookmarks-list"></div>
+
+            <div class="creator-banner glass">
+              <div class="creator-banner-copy">
+                <span class="creator-eyebrow">🪷 Credits</span>
+                <h4>Creator: Ashlynn Repository</h4>
+                <p>Open Sanskrit wisdom from vedicscriptures.github.io · Telegram Serverless.</p>
+              </div>
+              <div class="creator-banner-actions">
+                <button
+                  type="button"
+                  class="btn btn-soft"
+                  data-open-url="https://t.me/Ashlynn_Repository"
+                >
+                  📢 Channel ↗
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  data-open-url="https://vedicscriptures.github.io/"
+                >
+                  🌐 API Docs
+                </button>
+              </div>
+            </div>
           </section>
         </main>
 
         <nav class="bottom-nav" id="mobile-nav" aria-label="Mobile Navigation">
           <button type="button" class="bottom-btn active" data-tab="explore">
-            <span>🪷</span>
+            <span class="bottom-icon" aria-hidden="true">🪷</span>
             <small>Explore</small>
           </button>
           <button type="button" class="bottom-btn" data-tab="reader">
-            <span>📖</span>
+            <span class="bottom-icon" aria-hidden="true">📖</span>
             <small>Reader</small>
           </button>
           <button type="button" class="bottom-btn" data-tab="search">
-            <span>🔍</span>
+            <span class="bottom-icon" aria-hidden="true">🔍</span>
             <small>Search</small>
           </button>
           <button type="button" class="bottom-btn" data-tab="saved">
-            <span>🔖</span>
+            <span class="bottom-icon" aria-hidden="true">🔖</span>
             <small>Saved</small>
           </button>
         </nav>

@@ -6,6 +6,7 @@ Read, search, bookmark, and share verses across **six complete Sanskrit scriptur
 
 - **Bot:** [@ARBhagavadGitaBot](https://t.me/ARBhagavadGitaBot)
 - **Mini App:** [https://app9020097346.tgcloud.ai/](https://app9020097346.tgcloud.ai/)
+- **Creator:** [Ashlynn Repository](https://t.me/Ashlynn_Repository)
 - **Scripture APIs:** [vedicscriptures.github.io](https://vedicscriptures.github.io/)
 
 ---
@@ -32,7 +33,7 @@ Read, search, bookmark, and share verses across **six complete Sanskrit scriptur
   - Save verses across any collection into SQLite (`bookmarks`) synced between the bot chat and the Mini App.
   - Subscribe to daily Bhagavad Gita Slok delivery at your chosen UTC hour via the hourly cron schedule (`dailyBroadcast`).
 - **Responsive Modern Mini App (`dist/`)**:
-  - Mobile-first adaptive glassmorphism UI (`360px` phones, `768px` tablets, `1024px+` desktop) reactive to Telegram `themeParams`, `BackButton`, and `HapticFeedback`.
+  - Mobile-first warm **Desert Sand** (`#3E2A1F` · `#6B4426` · `#A0673A` · `#D9A870` · `#F4D9B6` · `#FFF6E8`) glassmorphism UI (`360px` phones, `768px` tablets, `1024px+` desktop) with light/dark modes, reading scale (`A-` / `A` / `A+`), collapsible commentaries, and Telegram `BackButton` + `HapticFeedback`.
   - Bidirectional `Telegram.WebApp.Serverless.call(...)` integration for search, reading history, bookmarks, preferences, and sending passages straight to your bot chat.
 
 ---
@@ -108,6 +109,7 @@ For full deployment instructions on **Telegram Serverless (`tgcloud`)**, see **[
 
 ## 🙏 Credits & License
 
+- **Creator:** [Ashlynn Repository](https://t.me/Ashlynn_Repository)
 - **Scripture Content & JSON APIs:** [Vedic Scriptures (`vedicscriptures.github.io`)](https://vedicscriptures.github.io/) by [@PtPrashantTripathi](https://github.com/PtPrashantTripathi) and contributors.
 - **Hosting & SDK:** [Telegram Serverless (`tgcloud`)](https://core.telegram.org/bots/serverless) & [Telegram Bot API](https://core.telegram.org/bots/api).
 - **Author:** [Itz-Ashlynn](https://github.com/Itz-Ashlynn) · Licensed under [MIT](LICENSE).

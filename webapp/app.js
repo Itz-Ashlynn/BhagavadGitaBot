@@ -108,12 +108,49 @@ async function fetchJson(path) {
   return res.json();
 }
 
+function applyThemeChrome(isLight) {
+  const bgHex = isLight ? '#FFF6E8' : '#231710';
+  const headerHex = isLight ? '#FFF6E8' : '#2D1D14';
+  document.documentElement.classList.toggle('theme-light', isLight);
+  const meta = $('meta-theme-color');
+  if (meta) meta.setAttribute('content', bgHex);
+  try {
+    tg?.setBackgroundColor?.(bgHex);
+    tg?.setHeaderColor?.(headerHex);
+  } catch {}
+}
+
 function syncTheme() {
-  if (tg?.colorScheme === 'light') {
-    document.documentElement.classList.add('theme-light');
-  } else if (tg?.colorScheme === 'dark') {
-    document.documentElement.classList.remove('theme-light');
+  const saved = localStorage.getItem('vs_theme');
+  if (saved === 'light' || saved === 'dark') {
+    applyThemeChrome(saved === 'light');
+    return;
   }
+  applyThemeChrome(tg?.colorScheme === 'light');
+}
+
+function setScale(scale) {
+  const valid = ['sm', 'md', 'lg'].includes(scale) ? scale : 'md';
+  document.body.dataset.scale = valid;
+  localStorage.setItem('vs_scale', valid);
+  document.querySelectorAll('[data-set-scale]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.setScale === valid);
+  });
+}
+
+function openExternalUrl(url) {
+  haptic('light');
+  try {
+    if (url.startsWith('https://t.me/') && tg?.openTelegramLink) {
+      tg.openTelegramLink(url);
+      return;
+    }
+    if (tg?.openLink) {
+      tg.openLink(url);
+      return;
+    }
+  } catch {}
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function switchTab(tabName) {
@@ -135,8 +172,8 @@ function switchTab(tabName) {
 function renderCollections() {
   $('collections-grid').innerHTML = state.collections
     .map(
-      (c) => `
-      <button type="button" class="col-card" data-open-col="${escapeHtml(c.id)}">
+      (c, idx) => `
+      <button type="button" class="col-card" style="--idx:${idx}" data-open-col="${escapeHtml(c.id)}">
         <div class="col-monogram">${c.emoji}</div>
         <div>
           <span class="col-sa" lang="sa">${escapeHtml(c.sa)}</span>
@@ -265,6 +302,7 @@ async function openPassage(col, ref) {
     state.currentData = payload;
     state.bookmarked = Boolean(payload.bookmarked);
     renderPassageCard(payload);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (hasServerless) {
       // Refresh local history list silently
       callServerless('getBootstrap', {}).then((boot) => {
@@ -273,7 +311,11 @@ async function openPassage(col, ref) {
       }).catch(() => {});
     }
   } catch (err) {
-    stage.innerHTML = `<p class="muted">Could not load ${escapeHtml(col)} (${escapeHtml(ref)}). Please try another passage.</p>`;
+    stage.innerHTML = `
+      <p class="muted">Could not load ${escapeHtml(col)} (${escapeHtml(ref)}). Please check your connection or try another passage.</p>
+      <div><button type="button" class="btn btn-soft" id="btn-retry-passage">↻ Retry</button></div>
+    `;
+    $('btn-retry-passage')?.addEventListener('click', () => openPassage(col, ref));
   }
 }
 
@@ -465,7 +507,7 @@ function renderPassageCard(payload) {
       blocks.push({ label: `English · ${active?.et ? active.author : slok.siva?.author || ''}`, text: en });
     }
     if (comm) {
-      blocks.push({ label: `Commentary · ${active?.author || ''}`, text: comm });
+      blocks.push({ label: `Commentary · ${active?.author || ''}`, text: comm, collapsible: true });
     }
   } else if (col === 'upanishads') {
     const { meta, record } = d;
@@ -504,8 +546,20 @@ function renderPassageCard(payload) {
     <div class="sanskrit-block" lang="sa">${escapeHtml(sanskrit)}</div>
     ${iast ? `<div class="iast-block">${escapeHtml(iast)}</div>` : ''}
     ${blocks
-      .map(
-        (b) => `
+      .map((b) =>
+        b.collapsible
+          ? `
+      <details class="translation-card commentary-details" ${window.innerWidth >= 860 ? 'open' : ''}>
+        <summary class="commentary-summary">
+          <span>📖 ${escapeHtml(b.label)}</span>
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div class="commentary-body">
+          <p>${escapeHtml(b.text)}</p>
+        </div>
+      </details>
+    `
+          : `
       <div class="translation-card">
         <h4>${escapeHtml(b.label)}</h4>
         <p>${escapeHtml(b.text)}</p>
@@ -755,21 +809,46 @@ function renderBrowserDrawer() {
 }
 
 async function init() {
+  setScale(localStorage.getItem('vs_scale') || 'md');
+
   if (tg) {
     tg.ready();
     tg.expand?.();
     syncTheme();
     tg.onEvent?.('themeChanged', syncTheme);
     tg.BackButton?.onClick?.(() => switchTab('explore'));
+  } else {
+    syncTheme();
   }
 
   document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
+  document.querySelectorAll('[data-set-scale]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('light');
+      setScale(btn.dataset.setScale);
+    });
+  });
+
+  document.querySelectorAll('[data-open-url]').forEach((btn) => {
+    btn.addEventListener('click', () => openExternalUrl(btn.dataset.openUrl));
+  });
+
   $('btn-theme-toggle').addEventListener('click', () => {
-    document.documentElement.classList.toggle('theme-light');
+    const nextLight = !document.documentElement.classList.contains('theme-light');
+    localStorage.setItem('vs_theme', nextLight ? 'light' : 'dark');
+    applyThemeChrome(nextLight);
     haptic('light');
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (state.tab !== 'reader') return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (ev.key === 'ArrowLeft') stepCurrent(-1);
+    else if (ev.key === 'ArrowRight') stepCurrent(1);
   });
 
   $('btn-random-top').addEventListener('click', openRandomGita);

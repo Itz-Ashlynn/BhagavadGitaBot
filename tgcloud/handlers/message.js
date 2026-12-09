@@ -3,6 +3,7 @@ import { parseScriptureInput, parseNaturalQuery } from '../lib/parser.js';
 import { getUpanishadsList } from '../lib/vedic.js';
 import { ensureUser } from '../lib/store.js';
 import { dispatchParsedIntent, respond } from '../lib/actions.js';
+import { cb } from '../lib/keyboards.js';
 
 export default async function (message) {
   if (!message?.chat?.id) return;
@@ -15,7 +16,7 @@ export default async function (message) {
     if (isPrivate) {
       await api.sendMessage({
         chat_id: chatId,
-        text: 'Send a command like /start, /gita, /upanishads, /search karma, or a verse reference like 2.47.',
+        text: 'Send /start, /gita, /upanishads, /search karma, or a verse reference like 2.47.',
       });
     }
     return;
@@ -32,7 +33,17 @@ export default async function (message) {
     if (n > 45) return;
   }
 
-  const user = await ensureUser(message.from);
+  const user = await ensureUser(message.from).catch(() => ({
+    tgId: Number(message.from?.id || 0),
+    firstName: message.from?.first_name || 'Seeker',
+    username: message.from?.username || '',
+    langPref: 'both',
+    gitaAuthor: 'siva',
+    dailySub: false,
+    dailyHourUtc: 2,
+    lastDailyKey: '',
+  }));
+
   const target = {
     mode: 'send',
     chatId,
@@ -68,10 +79,22 @@ export default async function (message) {
   try {
     await dispatchParsedIntent(target, user, intent);
   } catch (err) {
-    console.error('Message handler error', err);
-    await respond(
-      target,
-      '⚠️ Could not load that scripture right now. Please try another reference or use /help.'
-    ).catch(() => {});
+    console.error('Message handler error', {
+      intentType: intent?.type,
+      message: err?.message || String(err),
+      code: err?.code,
+    });
+    const fallbackText =
+      intent?.type === 'start' || intent?.type === 'help' || intent?.type === 'about'
+        ? '⚠️ Temporary glitch loading the menu. Tap Home or Help below to continue.'
+        : '⚠️ Could not load that scripture right now. Please try another reference or use /help.';
+    await respond(target, fallbackText, {
+      inline_keyboard: [
+        [
+          { text: '🏠 Home', callback_data: cb('h:m') },
+          { text: '🧭 Help', callback_data: cb('h:h') },
+        ],
+      ],
+    }).catch(() => {});
   }
 }

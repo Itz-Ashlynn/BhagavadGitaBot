@@ -3,6 +3,8 @@ import {
   GITA_CHAPTERS,
   COLLECTIONS,
   GITHUB_REPO_URL,
+  CREATOR_NAME,
+  CREATOR_URL,
 } from './constants.js';
 
 const TELEGRAM_TEXT_LIMIT = 4096;
@@ -113,26 +115,37 @@ export function extractGitaExposition(slok, authorKey = 'siva', langPref = 'both
   };
 }
 
-export function formatWelcomeMessage(firstName, botUsername) {
+export function formatWelcomeMessage(firstName, botUsername, opts = {}) {
+  const { dailyRef, user, bookmarkCount = 0 } = opts;
   const name = escapeHtml(firstName || 'Seeker');
   const handle = botUsername ? `@${escapeHtml(botUsername)}` : 'Inline Search';
+  const dailyBadge = dailyRef ? `<code>BG ${dailyRef.chapter}.${dailyRef.verse}</code>` : '<code>BG 2.47</code>';
+  const authorName = user?.gitaAuthor ? GITA_AUTHOR_MAP[user.gitaAuthor]?.name || user.gitaAuthor : 'Swami Sivananda';
+  const langLabel = user?.langPref ? user.langPref.toUpperCase() : 'BOTH';
+  const dailyState = user?.dailySub ? `Active (${String(user.dailyHourUtc ?? 2).padStart(2, '0')}:00 UTC)` : 'Paused';
+
   return [
     `🙏 <b>Namaste, ${name}!</b>`,
-    `Welcome to the <b>Vedic Scriptures Bot</b> — an open Sanskrit scripture reader powered by <a href="https://vedicscriptures.github.io/">Vedic Scriptures API</a> and hosted on <b>Telegram Serverless</b>.`,
+    `Welcome to the <b>Vedic Scriptures Bot</b> — an open Sanskrit scripture reader powered by <a href="https://vedicscriptures.github.io/">Vedic Scriptures API</a> on <b>Telegram Serverless</b>.`,
     '',
     '<b>Explore Six Open Collections:</b>',
-    `• ${COLLECTIONS['bhagavad-gita'].emoji} <b>Bhagavad Gita</b> — 18 chapters, 701 verses, 22 commentators`,
-    `• ${COLLECTIONS.upanishads.emoji} <b>Upanishads</b> — All 108 Upanishads in Muktika order (8,328 records)`,
+    `• ${COLLECTIONS['bhagavad-gita'].emoji} <b>Bhagavad Gita</b> — 18 chapters · 701 verses · 22 commentators`,
+    `• ${COLLECTIONS.upanishads.emoji} <b>Upanishads</b> — All 108 works in Muktika order (8,328 records)`,
     `• ${COLLECTIONS.rigveda.emoji} <b>Rigveda</b> — 10 mandalas · 10,552 mantras`,
     `• ${COLLECTIONS.yajurveda.emoji} <b>Yajurveda</b> — Madhyandina · 1,975 mantras`,
     `• ${COLLECTIONS.samaveda.emoji} <b>Samaveda</b> — Kauthuma · 1,875 mantras`,
     `• ${COLLECTIONS.atharvaveda.emoji} <b>Atharvaveda</b> — Shaunaka · 5,933 mantras`,
     '',
-    '<b>Quick Actions:</b>',
-    '• Send any reference directly: <code>2.47</code>, <code>isha 1</code>, <code>rigveda 1.1.1</code>, <code>yajurveda 40.1</code>',
-    '• Send any keyword to search across scriptures: <code>karma</code>, <code>dharma</code>, <code>peace</code>',
-    `• Use inline mode in any chat: <code>${handle} karma</code>`,
-  ].join('\n');
+    '<b>Instant Lookup &amp; Search:</b>',
+    `• Type any verse reference: <code>2.47</code>, <code>isha 1</code>, <code>rigveda 1.1.1</code>, <code>yajurveda 40.1</code>`,
+    `• Type any keyword: <code>karma</code>, <code>dharma</code>, <code>peace</code>, or inline <code>${handle} karma</code>`,
+    `• Today’s Daily Slok: ${dailyBadge} · Saved: <b>${bookmarkCount}</b>`,
+    user ? `• Profile: <b>${langLabel}</b> · <i>${escapeHtml(authorName)}</i> · Daily: <b>${dailyState}</b>` : '',
+    '',
+    `✨ <b>Creator:</b> <a href="${CREATOR_URL}">${CREATOR_NAME}</a> · <a href="${GITHUB_REPO_URL}">GitHub Source</a>`,
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
 }
 
 export function formatHelpMessage(botUsername) {
@@ -169,7 +182,8 @@ export function formatAboutMessage(botInfo = {}) {
     '',
     `${username} brings classical Sanskrit scriptures into Telegram with instant reference lookup, full-text search, 22 Bhagavad Gita commentaries, cloud bookmarks, daily verse delivery, inline sharing, and an integrated Mini App reader.`,
     '',
-    '<b>Platform &amp; Data Sources:</b>',
+    '<b>Platform &amp; Credits:</b>',
+    `• <b>Creator:</b> <a href="${CREATOR_URL}">${CREATOR_NAME}</a> (@Ashlynn_Repository)`,
     '• <b>Runtime:</b> Telegram Serverless (<code>tgcloud</code>) + Telegram Bot API 10.5',
     '• <b>Scripture API:</b> <a href="https://vedicscriptures.github.io/">vedicscriptures.github.io</a> (free open JSON APIs)',
     `• <b>Source Code:</b> <a href="${GITHUB_REPO_URL}">GitHub · Itz-Ashlynn/BhagavadGitaBot</a>`,

@@ -5,6 +5,8 @@ import {
   PRINCIPAL_UPANISHADS,
   RIGVEDA_MANDALAS,
   ATHARVAVEDA_KANDAS,
+  CREATOR_NAME,
+  CREATOR_URL,
 } from './constants.js';
 
 const encoder = new TextEncoder();
@@ -20,7 +22,7 @@ export function cb(data) {
   return data;
 }
 
-export function homeKeyboard({ isPrivate = false, webAppUrl = '' } = {}) {
+export function homeKeyboard({ isPrivate = false, webAppUrl = '', dailyRef = { chapter: 2, verse: 47 } } = {}) {
   const rows = [
     [
       { text: '🕉 Bhagavad Gita', callback_data: cb('g:c'), style: 'primary' },
@@ -32,7 +34,7 @@ export function homeKeyboard({ isPrivate = false, webAppUrl = '' } = {}) {
     ],
     [
       { text: '🔍 Search Scriptures', switch_inline_query_current_chat: '' },
-      { text: '☀️ Daily Slok', callback_data: cb('d:v') },
+      { text: `☀️ Daily (${dailyRef.chapter}.${dailyRef.verse})`, callback_data: cb('d:v') },
     ],
     [
       { text: '🔖 Bookmarks', callback_data: cb('b:l:0') },
@@ -42,6 +44,10 @@ export function homeKeyboard({ isPrivate = false, webAppUrl = '' } = {}) {
   if (isPrivate && webAppUrl) {
     rows.push([{ text: '📱 Open Interactive Mini App Reader', web_app: { url: webAppUrl }, style: 'primary' }]);
   }
+  rows.push([
+    { text: `📢 ${CREATOR_NAME}`, url: CREATOR_URL },
+    { text: 'ℹ️ About & Help', callback_data: cb('h:a') },
+  ]);
   return { inline_keyboard: rows };
 }
 

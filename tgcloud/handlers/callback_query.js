@@ -9,6 +9,8 @@ import {
 } from '../lib/store.js';
 import {
   showHome,
+  showAbout,
+  showHelp,
   showGitaChapters,
   showGitaChapter,
   showGitaVerse,
@@ -67,8 +69,10 @@ export default async function (cq) {
   const [ns, act, ...args] = parts;
 
   try {
-    if (ns === 'h' && act === 'm') {
-      await showHome(target, user);
+    if (ns === 'h') {
+      if (act === 'a') await showAbout(target);
+      else if (act === 'h') await showHelp(target);
+      else await showHome(target, user);
     } else if (ns === 'g') {
       if (act === 'c') {
         await showGitaChapters(target);

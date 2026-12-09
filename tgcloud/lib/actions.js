@@ -7,9 +7,13 @@ import {
   RIGVEDA_MANDALAS,
   YAJURVEDA_CHAPTER_COUNTS,
   ATHARVAVEDA_KANDAS,
+  CREATOR_NAME,
+  CREATOR_URL,
+  GITHUB_REPO_URL,
   getDailyGitaRef,
   getRandomGitaRef,
 } from './constants.js';
+import { parseStartPayload } from './parser.js';
 import {
   escapeHtml,
   formatWelcomeMessage,
@@ -59,6 +63,7 @@ import {
   getBotInfo,
   isBookmarked,
   listBookmarks,
+  countBookmarks,
   getBookmarkById,
   recordHistory,
   saveSearchSession,
@@ -112,15 +117,23 @@ export async function sendTyping(target) {
 }
 
 export async function showHome(target, user) {
-  const me = await getBotInfo();
-  const text = formatWelcomeMessage(user.firstName, me.username);
-  const markup = homeKeyboard({ isPrivate: target.isPrivate, webAppUrl: me.webAppUrl });
+  const [me, bookmarkCount] = await Promise.all([
+    getBotInfo().catch(() => ({ id: 0, username: '', webAppUrl: '' })),
+    target.isPrivate && user?.tgId ? countBookmarks(user.tgId).catch(() => 0) : 0,
+  ]);
+  const dailyRef = getDailyGitaRef();
+  const text = formatWelcomeMessage(user?.firstName, me.username, { dailyRef, user, bookmarkCount });
+  const markup = homeKeyboard({ isPrivate: target.isPrivate, webAppUrl: me.webAppUrl, dailyRef });
   return respond(target, text, markup);
 }
 
 export async function showHelp(target) {
   const me = await getBotInfo();
-  const markup = homeKeyboard({ isPrivate: target.isPrivate, webAppUrl: me.webAppUrl });
+  const markup = homeKeyboard({
+    isPrivate: target.isPrivate,
+    webAppUrl: me.webAppUrl,
+    dailyRef: getDailyGitaRef(),
+  });
   return respond(target, formatHelpMessage(me.username), markup);
 }
 
@@ -129,13 +142,17 @@ export async function showAbout(target) {
   const markup = {
     inline_keyboard: [
       [
-        { text: '🌐 Vedic Scriptures API', url: 'https://vedicscriptures.github.io/' },
-        { text: '💻 GitHub Repo', url: 'https://github.com/Itz-Ashlynn/BhagavadGitaBot' },
+        { text: `📢 ${CREATOR_NAME}`, url: CREATOR_URL, style: 'primary' },
+        { text: '💻 GitHub Repo', url: GITHUB_REPO_URL },
       ],
+      [{ text: '🌐 Vedic Scriptures API', url: 'https://vedicscriptures.github.io/' }],
       ...(target.isPrivate && me.webAppUrl
-        ? [[{ text: '📱 Open Mini App Reader', web_app: { url: me.webAppUrl }, style: 'primary' }]]
+        ? [[{ text: '📱 Open Mini App Reader', web_app: { url: me.webAppUrl }, style: 'success' }]]
         : []),
-      [{ text: '🏠 Home', callback_data: cb('h:m') }],
+      [
+        { text: '🧭 Commands', callback_data: cb('h:h') },
+        { text: '🏠 Home', callback_data: cb('h:m') },
+      ],
     ],
   };
   return respond(target, formatAboutMessage(me), markup);
@@ -586,10 +603,15 @@ export async function openRef(target, user, collection, refKey) {
 export async function dispatchParsedIntent(target, user, intent) {
   switch (intent.type) {
     case 'start': {
-      const { parseStartPayload } = await import('./parser.js');
       const deep = parseStartPayload(intent.payload);
       if (deep.type === 'home') return showHome(target, user);
-      return dispatchParsedIntent(target, user, deep);
+      try {
+        return await dispatchParsedIntent(target, user, deep);
+      } catch (deepErr) {
+        if (deepErr instanceof BotApiError) throw deepErr;
+        console.warn('Deep-link /start fallback to home:', deepErr?.message || deepErr);
+        return showHome(target, user);
+      }
     }
     case 'home':
       return showHome(target, user);

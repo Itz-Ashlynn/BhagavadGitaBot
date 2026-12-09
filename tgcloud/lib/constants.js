@@ -1,5 +1,22 @@
 export const VEDIC_API_BASE = 'https://vedicscriptures.github.io';
 export const GITHUB_REPO_URL = 'https://github.com/Itz-Ashlynn/BhagavadGitaBot';
+export const CREATOR_NAME = 'Ashlynn Repository';
+export const CREATOR_URL = 'https://t.me/Ashlynn_Repository';
+
+export const BOT_SHORT_DESCRIPTION =
+  'Read & search Bhagavad Gita (701 verses, 22 authors), 108 Upanishads & 4 Vedas · By Ashlynn Repository.';
+
+export const BOT_DESCRIPTION = [
+  '🕉 Vedic Scriptures Bot — Your open Sanskrit library inside Telegram.',
+  '',
+  '• Bhagavad Gita: 18 chapters, 701 verses, Sanskrit, IAST, Hindi & English + 22 commentators',
+  '• Upanishads: All 108 works in Muktika order (8,328 records)',
+  '• Four Vedas: Rigveda, Yajurveda, Samaveda & Atharvaveda',
+  '• Instant reference & full-text search, inline sharing, bookmarks, daily slok & Mini App reader',
+  '',
+  'Creator: Ashlynn Repository (https://t.me/Ashlynn_Repository)',
+  'Powered by vedicscriptures.github.io & Telegram Serverless.',
+].join('\n');
 
 export const GITA_VERSE_COUNTS = [
   47, 72, 43, 42, 29, 47, 30, 28, 34,

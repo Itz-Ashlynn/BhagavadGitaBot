@@ -1,4 +1,7 @@
 import { api } from 'sdk';
+import { BOT_SHORT_DESCRIPTION, BOT_DESCRIPTION } from './constants.js';
+
+export { BOT_SHORT_DESCRIPTION, BOT_DESCRIPTION };
 
 export const PRIVATE_COMMANDS = [
   { command: 'start', description: 'Open Scripture Library & Welcome Hub' },
@@ -12,7 +15,7 @@ export const PRIVATE_COMMANDS = [
   { command: 'bookmarks', description: 'View your saved verses across collections' },
   { command: 'settings', description: 'Language, Gita commentator (22 authors) & daily time' },
   { command: 'app', description: 'Launch the interactive Vedic Scriptures Mini App' },
-  { command: 'about', description: 'About this bot, Vedic Scriptures API & source repo' },
+  { command: 'about', description: 'About this bot, Creator & Vedic Scriptures API' },
   { command: 'help', description: 'Full command & reference lookup guide' },
 ];
 
@@ -25,20 +28,6 @@ export const GROUP_COMMANDS = [
   { command: 'about', description: 'About Vedic Scriptures Bot' },
   { command: 'help', description: 'Command & reference guide' },
 ];
-
-export const BOT_SHORT_DESCRIPTION =
-  'Read & search Bhagavad Gita (701 verses, 22 authors), 108 Upanishads & 4 Vedas on Telegram Serverless.';
-
-export const BOT_DESCRIPTION = [
-  '🕉 Vedic Scriptures Bot — Your open Sanskrit library inside Telegram.',
-  '',
-  '• Bhagavad Gita: 18 chapters, 701 verses, Sanskrit, IAST, Hindi & English + 22 commentators',
-  '• Upanishads: All 108 works in Muktika order (8,328 records)',
-  '• Four Vedas: Rigveda, Yajurveda, Samaveda & Atharvaveda',
-  '• Instant reference & full-text search, inline sharing, bookmarks, daily slok & Mini App reader',
-  '',
-  'Powered by vedicscriptures.github.io & Telegram Serverless.',
-].join('\n');
 
 export async function applyBotProfile() {
   const me = await api.getMe();

@@ -6,15 +6,25 @@ import { GITA_AUTHOR_MAP } from './constants.js';
 export async function getBotInfo() {
   const cached = await cache.get('bot:me').catch(() => null);
   if (cached) return cached;
-  const me = await api.getMe();
-  const info = {
-    id: me.id,
-    username: me.username || '',
-    firstName: me.first_name || 'Vedic Scriptures',
-    webAppUrl: `https://app${me.id}.tgcloud.ai/`,
-  };
-  await cache.set('bot:me', info, { ttl: 3600 }).catch(() => {});
-  return info;
+  try {
+    const me = await api.getMe();
+    const info = {
+      id: me.id,
+      username: me.username || '',
+      firstName: me.first_name || 'Vedic Scriptures',
+      webAppUrl: me.id ? `https://app${me.id}.tgcloud.ai/` : '',
+    };
+    await cache.set('bot:me', info, { ttl: 3600 }).catch(() => {});
+    return info;
+  } catch (err) {
+    console.warn('getBotInfo fallback:', err?.message || err);
+    return {
+      id: 0,
+      username: '',
+      firstName: 'Vedic Scriptures',
+      webAppUrl: '',
+    };
+  }
 }
 
 export async function ensureUser(tgUser) {
@@ -165,6 +175,11 @@ export async function listBookmarks(tgId, limit = 60) {
     .orderBy(desc(bookmarks.createdAt), desc(bookmarks.id))
     .limit(limit)
     .all();
+}
+
+export async function countBookmarks(tgId) {
+  if (!tgId) return 0;
+  return db.$count(bookmarks, eq(bookmarks.userTgId, Number(tgId)));
 }
 
 export async function getBookmarkById(tgId, id) {
