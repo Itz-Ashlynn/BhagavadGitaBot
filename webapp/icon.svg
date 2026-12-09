@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ds-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3E2A1F" />
+      <stop offset="55%" stop-color="#2D1D14" />
+      <stop offset="100%" stop-color="#1E130D" />
+    </linearGradient>
+    <radialGradient id="ds-glow" cx="64" cy="54" r="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF6E8" stop-opacity="0.34" />
+      <stop offset="48%" stop-color="#D9A870" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#3E2A1F" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ds-gold" x1="32" y1="22" x2="96" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF6E8" />
+      <stop offset="38%" stop-color="#F4D9B6" />
+      <stop offset="76%" stop-color="#D9A870" />
+      <stop offset="100%" stop-color="#A0673A" />
+    </linearGradient>
+    <linearGradient id="ds-ochre" x1="64" y1="68" x2="64" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D9A870" />
+      <stop offset="100%" stop-color="#6B4426" />
+    </linearGradient>
+    <linearGradient id="ds-rim" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4D9B6" stop-opacity="0.58" />
+      <stop offset="50%" stop-color="#A0673A" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#D9A870" stop-opacity="0.55" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base rounded tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#ds-bg)" />
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#ds-glow)" />
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" stroke="url(#ds-rim)" stroke-width="1.5" />
+
+  <!-- Subtle sacred mandala ring -->
+  <circle cx="64" cy="54" r="34" stroke="#D9A870" stroke-opacity="0.28" stroke-width="1.25" stroke-dasharray="3 4" />
+  <circle cx="64" cy="54" r="24" stroke="#F4D9B6" stroke-opacity="0.22" stroke-width="1" />
+
+  <!-- Radiant Bindu / Sun at crown -->
+  <circle cx="64" cy="24" r="4.2" fill="#FFF6E8" />
+  <circle cx="64" cy="24" r="8" fill="#D9A870" fill-opacity="0.26" />
+
+  <!-- Lotus petals cradling the sanctuary flame/om-bindu -->
+  <!-- Outer left & right petals -->
+  <path
+    d="M64 76C48 74 34 65 28 50C38 51 49 56 58 67Z"
+    fill="url(#ds-ochre)"
+    fill-opacity="0.88"
+  />
+  <path
+    d="M64 76C80 74 94 65 100 50C90 51 79 56 70 67Z"
+    fill="url(#ds-ochre)"
+    fill-opacity="0.88"
+  />
+
+  <!-- Inner left & right petals -->
+  <path
+    d="M64 77C51 69 44 55 43 38C52 44 59 54 64 70Z"
+    fill="url(#ds-gold)"
+    fill-opacity="0.92"
+  />
+  <path
+    d="M64 77C77 69 84 55 85 38C76 44 69 54 64 70Z"
+    fill="url(#ds-gold)"
+    fill-opacity="0.92"
+  />
+
+  <!-- Central crown lotus petal -->
+  <path
+    d="M64 31C56 44 54 59 64 77C74 59 72 44 64 31Z"
+    fill="url(#ds-gold)"
+    stroke="#3E2A1F"
+    stroke-opacity="0.28"
+    stroke-width="1"
+  />
+  <!-- Inner glowing flame core -->
+  <path
+    d="M64 43C60.5 50 60 59 64 68C68 59 67.5 50 64 43Z"
+    fill="#FFF6E8"
+    fill-opacity="0.92"
+  />
+
+  <!-- Open Palm-Leaf Scripture / Manuscript base -->
+  <path
+    d="M25 84C38 78 52 80 64 89C76 80 90 78 103 84V96C90 90 76 92 64 101C52 92 38 90 25 96V84Z"
+    fill="url(#ds-gold)"
+  />
+  <path
+    d="M25 97C38 92 52 94 64 102C76 94 90 92 103 97"
+    stroke="#6B4426"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path d="M64 89V101" stroke="#6B4426" stroke-width="1.8" stroke-linecap="round" />
+</svg>

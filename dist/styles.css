@@ -225,6 +225,15 @@ html.theme-light .orb {
   min-width: 0;
 }
 
+.brand-mark-sm img,
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .brand-mark-sm {
   width: 36px;
   height: 36px;
@@ -232,11 +241,8 @@ html.theme-light .orb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #D9A870, #A0673A);
-  color: #3E2A1F;
-  font-family: var(--font-sa);
-  font-weight: 700;
-  font-size: 1.08rem;
+  overflow: hidden;
+  background: var(--sand-900);
   flex-shrink: 0;
   box-shadow: 0 4px 12px var(--glow);
 }
@@ -1174,11 +1180,9 @@ html.theme-light .bottom-btn.active {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #D9A870, #A0673A);
-    color: #3E2A1F;
-    font-family: var(--font-sa);
-    font-weight: 700;
-    font-size: 1.32rem;
+    overflow: hidden;
+    background: var(--sand-900);
+    flex-shrink: 0;
     box-shadow: 0 6px 18px var(--glow);
   }
 

@@ -9,10 +9,43 @@ const distDir = path.join(root, 'dist');
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
-for (const name of ['index.html', 'styles.css', 'app.js']) {
+for (const name of fs.readdirSync(srcDir)) {
   const src = path.join(srcDir, name);
   const dst = path.join(distDir, name);
-  fs.copyFileSync(src, dst);
+  if (fs.statSync(src).isFile()) {
+    fs.copyFileSync(src, dst);
+  }
+}
+
+const avatarPath = path.join(srcDir, 'bot-avatar.jpg');
+if (fs.existsSync(avatarPath)) {
+  const b64 = fs.readFileSync(avatarPath).toString('base64');
+  const mod = [
+    '// Auto-generated from webapp/bot-avatar.jpg by scripts/build-webapp.mjs',
+    `const AVATAR_BASE64 = '${b64}';`,
+    '',
+    'const B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";',
+    '',
+    'export function getAvatarBytes() {',
+    '  const clean = AVATAR_BASE64.replace(/=+$/, "");',
+    '  const len = Math.floor((clean.length * 3) / 4);',
+    '  const out = new Uint8Array(len);',
+    '  let p = 0;',
+    '  for (let i = 0; i < clean.length; i += 4) {',
+    '    const c0 = B64_CHARS.indexOf(clean[i]);',
+    '    const c1 = B64_CHARS.indexOf(clean[i + 1]);',
+    '    const c2 = i + 2 < clean.length ? B64_CHARS.indexOf(clean[i + 2]) : 0;',
+    '    const c3 = i + 3 < clean.length ? B64_CHARS.indexOf(clean[i + 3]) : 0;',
+    '    const n = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;',
+    '    if (p < len) out[p++] = (n >> 16) & 0xff;',
+    '    if (p < len) out[p++] = (n >> 8) & 0xff;',
+    '    if (p < len) out[p++] = n & 0xff;',
+    '  }',
+    '  return out;',
+    '}',
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(root, 'tgcloud', 'lib', 'avatarData.js'), mod, 'utf8');
 }
 
 console.log(`Built Mini App static bundle in ${distDir}`);

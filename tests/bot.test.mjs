@@ -14,6 +14,7 @@ import {
   getDailyGitaRef,
   stepGitaRef,
 } from '../tgcloud/lib/constants.js';
+import { getAvatarBytes } from '../tgcloud/lib/avatarData.js';
 import {
   parseScriptureInput,
   parseNaturalQuery,
@@ -222,6 +223,14 @@ test('runtime safety & creator metadata: no dynamic imports in tgcloud and valid
 
   const kb = homeKeyboard({ isPrivate: true, webAppUrl: 'https://app9020097346.tgcloud.ai/' });
   assert.ok(kb.inline_keyboard.flat().some((b) => b.url === CREATOR_URL));
+
+  const jpgBytes = getAvatarBytes();
+  const diskBytes = fs.readFileSync(path.resolve('webapp/bot-avatar.jpg'));
+  assert.equal(jpgBytes.length, diskBytes.length);
+  assert.equal(jpgBytes[0], 0xff);
+  assert.equal(jpgBytes[1], 0xd8);
+  const svg = fs.readFileSync(path.resolve('webapp/icon.svg'), 'utf8');
+  assert.ok(svg.includes('<svg') && svg.includes('#D9A870'));
 });
 
 test('live Vedic Scriptures API contract check across all 6 collections', async () => {

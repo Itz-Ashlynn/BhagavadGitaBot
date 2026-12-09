@@ -1,5 +1,6 @@
-import { api } from 'sdk';
+import { api, fetch, InputFile } from 'sdk';
 import { BOT_SHORT_DESCRIPTION, BOT_DESCRIPTION } from './constants.js';
+import { getAvatarBytes } from './avatarData.js';
 
 export { BOT_SHORT_DESCRIPTION, BOT_DESCRIPTION };
 
@@ -29,7 +30,26 @@ export const GROUP_COMMANDS = [
   { command: 'help', description: 'Command & reference guide' },
 ];
 
-export async function applyBotProfile() {
+export async function applyBotPhoto(photoUrl = '') {
+  let bytes;
+  if (photoUrl) {
+    const res = await fetch(photoUrl);
+    if (!res.ok) {
+      throw new Error(`Failed to fetch bot photo (${res.status}): ${photoUrl}`);
+    }
+    bytes = new Uint8Array(await res.arrayBuffer());
+  } else {
+    bytes = getAvatarBytes();
+  }
+  return api.setMyProfilePhoto({
+    photo: {
+      type: 'static',
+      photo: new InputFile(bytes, 'avatar.jpg', { type: 'image/jpeg' }),
+    },
+  });
+}
+
+export async function applyBotProfile({ setPhoto = true, photoUrl = '' } = {}) {
   const me = await api.getMe();
   const webAppUrl = `https://app${me.id}.tgcloud.ai/`;
 
@@ -69,5 +89,10 @@ export async function applyBotProfile() {
     },
   });
 
-  return { me, webAppUrl };
+  let photoUpdated = false;
+  if (setPhoto) {
+    photoUpdated = await applyBotPhoto(photoUrl);
+  }
+
+  return { me, webAppUrl, photoUpdated };
 }

@@ -78,11 +78,11 @@ BhagavadGitaBot/
 │   │   ├── saveSettings.js
 │   │   └── sendToChat.js
 │   ├── tasks/                     # Background tasks & cron handlers
-│   │   ├── configureBot.js        # Applies Bot API commands, descriptions, settings & audits state
+│   │   ├── configureBot.js        # Applies Bot API commands, descriptions, avatar photo & settings
 │   │   ├── syncIndex.js           # Self-chaining indexer for Gita 701 verses + library data.json
 │   │   └── dailyBroadcast.js      # Hourly UTC cron delivery with 429/403 handling
 │   └── lib/                       # Shared pure & SDK helpers
-├── webapp/                        # Mini App source (HTML/CSS/ES module JS)
+├── webapp/                        # Mini App source (HTML/CSS/JS + Desert Sand icon.svg & bot-avatar.jpg)
 ├── dist/                          # Built Mini App static bundle deployed to tgcloud
 ├── scripts/build-webapp.mjs       # Builds webapp/ -> dist/
 ├── tests/bot.test.mjs             # Unit & live API contract tests
