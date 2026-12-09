@@ -1,0 +1,18 @@
+{
+  "name": "bhagavad-gita-bot",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Advanced Telegram Serverless bot & Mini App for Bhagavad Gita, 108 Upanishads, and the Four Vedas via the Vedic Scriptures API.",
+  "scripts": {
+    "build": "node scripts/build-webapp.mjs",
+    "deploy": "npm run build && tgcloud push",
+    "migrate": "tgcloud migrate",
+    "status": "tgcloud status",
+    "run": "tgcloud run",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "^0.3.0"
+  }
+}

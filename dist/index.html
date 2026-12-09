@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f111a" />
+    <title>Vedic Scriptures · Interactive Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary Navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">ॐ</div>
+          <div>
+            <h1>Vedic Scriptures</h1>
+            <p>Open Sanskrit Library</p>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="desktop-nav">
+          <button type="button" class="nav-btn active" data-tab="explore">
+            <span class="nav-icon">🪷</span>
+            <span>Explore</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="reader">
+            <span class="nav-icon">📖</span>
+            <span>Reader</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="search">
+            <span class="nav-icon">🔍</span>
+            <span>Search</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="saved">
+            <span class="nav-icon">🔖</span>
+            <span>Saved &amp; Prefs</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="status-pill" id="sync-badge">
+            <span class="dot"></span>
+            <span>Vedic Scriptures API</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <div class="topbar-brand">
+            <span class="brand-mark-sm" aria-hidden="true">ॐ</span>
+            <span class="topbar-title" id="topbar-title">Vedic Scriptures</span>
+          </div>
+          <div class="topbar-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-random-top"
+              title="Random Gita Slok"
+              aria-label="Random Gita Slok"
+            >
+              🎲
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-theme-toggle"
+              title="Toggle Light / Dark Theme"
+              aria-label="Toggle Light or Dark Theme"
+            >
+              ◐
+            </button>
+          </div>
+        </header>
+
+        <main class="content" id="app-content" tabindex="-1">
+          <!-- Explore View -->
+          <section class="view active" id="view-explore" aria-labelledby="explore-heading">
+            <div class="hero-card glass">
+              <div class="hero-eyebrow">
+                <span>☀️ Daily Bhagavad Gita Slok</span>
+                <span class="hero-ref-badge" id="daily-ref-badge">Loading…</span>
+              </div>
+              <h2 id="explore-heading" class="hero-sanskrit" lang="sa">
+                कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।
+              </h2>
+              <p class="hero-translation" id="daily-translation">
+                Loading today's sacred verse from Bhagavad Gita…
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" id="btn-read-daily">
+                  📖 Read Full Verse
+                </button>
+                <button type="button" class="btn btn-soft" id="btn-random-hero">
+                  🎲 Random Slok
+                </button>
+                <button type="button" class="btn btn-ghost" id="btn-quick-search">
+                  🔍 Search Library
+                </button>
+              </div>
+            </div>
+
+            <div class="quick-jump glass">
+              <form id="quick-jump-form" class="jump-form">
+                <label class="sr-only" for="quick-jump-input">
+                  Jump to reference or search
+                </label>
+                <input
+                  id="quick-jump-input"
+                  type="text"
+                  placeholder="Jump or search: 2.47, isha 1, rigveda 1.1.1, karma…"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary">Go →</button>
+              </form>
+            </div>
+
+            <div class="section-head">
+              <h3>Six Open Collections</h3>
+              <span class="muted">Tap any scripture to explore</span>
+            </div>
+            <div class="collections-grid" id="collections-grid"></div>
+
+            <div id="continue-section" hidden>
+              <div class="section-head">
+                <h3>Continue Reading</h3>
+              </div>
+              <div class="history-chips" id="history-chips"></div>
+            </div>
+          </section>
+
+          <!-- Reader View -->
+          <section class="view" id="view-reader" aria-label="Scripture Reader">
+            <div class="reader-toolbar glass">
+              <div class="reader-crumbs" id="reader-crumbs">
+                <select id="reader-col-select" aria-label="Collection">
+                  <option value="bhagavad-gita">🕉 Bhagavad Gita</option>
+                  <option value="upanishads">🪷 Upanishads (108)</option>
+                  <option value="rigveda">🔥 Rigveda</option>
+                  <option value="yajurveda">🪔 Yajurveda</option>
+                  <option value="samaveda">🎶 Samaveda</option>
+                  <option value="atharvaveda">🌿 Atharvaveda</option>
+                </select>
+                <div class="picker-slot" id="picker-slot"></div>
+              </div>
+              <div class="reader-step-bar">
+                <button type="button" class="btn btn-soft" id="btn-prev-verse">
+                  ← Prev
+                </button>
+                <button type="button" class="chip" id="btn-toggle-drawer" title="Browse Chapters or Works">
+                  📚 <span id="step-label">2.47</span>
+                </button>
+                <button type="button" class="btn btn-soft" id="btn-next-verse">
+                  Next →
+                </button>
+              </div>
+            </div>
+
+            <div id="browser-drawer" class="browser-drawer glass"></div>
+
+            <article class="verse-stage glass" id="verse-stage">
+              <div class="skeleton-loader">
+                <div class="sk sk-title"></div>
+                <div class="sk sk-line"></div>
+                <div class="sk sk-line short"></div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Search View -->
+          <section class="view" id="view-search" aria-label="Search Scriptures">
+            <div class="search-panel glass">
+              <form id="search-form" class="search-form">
+                <input
+                  id="search-input"
+                  type="search"
+                  placeholder="Search karma, dharma, soul, 2.47, isha 1, agni…"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary">Search</button>
+              </form>
+              <div class="chip-row" id="search-scopes">
+                <button type="button" class="chip active" data-scope="all">All</button>
+                <button type="button" class="chip" data-scope="bhagavad-gita">Gita</button>
+                <button type="button" class="chip" data-scope="upanishads">Upanishads</button>
+                <button type="button" class="chip" data-scope="rigveda">Rigveda</button>
+                <button type="button" class="chip" data-scope="yajurveda">Yajurveda</button>
+                <button type="button" class="chip" data-scope="samaveda">Samaveda</button>
+                <button type="button" class="chip" data-scope="atharvaveda">Atharvaveda</button>
+              </div>
+              <div class="chip-row suggestions">
+                <span class="muted">Try:</span>
+                <button type="button" class="chip suggestion" data-q="2.47">2.47</button>
+                <button type="button" class="chip suggestion" data-q="karma">karma</button>
+                <button type="button" class="chip suggestion" data-q="isha 1">isha 1</button>
+                <button type="button" class="chip suggestion" data-q="peace">peace</button>
+                <button type="button" class="chip suggestion" data-q="rigveda 1.1.1">rigveda 1.1.1</button>
+              </div>
+            </div>
+
+            <div class="results-list" id="search-results"></div>
+          </section>
+
+          <!-- Saved & Preferences View -->
+          <section class="view" id="view-saved" aria-label="Bookmarks and Preferences">
+            <div class="prefs-card glass">
+              <h3>⚙️ Reader &amp; Daily Preferences</h3>
+              <div class="prefs-grid">
+                <label class="field">
+                  <span>Display Language</span>
+                  <select id="pref-lang">
+                    <option value="both">Both (English + Hindi)</option>
+                    <option value="en">English Only</option>
+                    <option value="hi">Hindi Only</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Bhagavad Gita Commentator</span>
+                  <select id="pref-author"></select>
+                </label>
+                <label class="field">
+                  <span>Daily Slok Reminder</span>
+                  <select id="pref-daily">
+                    <option value="off">Paused</option>
+                    <option value="on">Active</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Daily Delivery Hour (UTC)</span>
+                  <select id="pref-hour"></select>
+                </label>
+              </div>
+              <div class="prefs-actions">
+                <button type="button" class="btn btn-primary" id="btn-save-prefs">
+                  Save Preferences
+                </button>
+                <span class="muted" id="prefs-status"></span>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <h3>🔖 Saved Bookmarks</h3>
+              <span class="muted" id="bookmarks-count">0 saved</span>
+            </div>
+            <div class="results-list" id="bookmarks-list"></div>
+          </section>
+        </main>
+
+        <nav class="bottom-nav" id="mobile-nav" aria-label="Mobile Navigation">
+          <button type="button" class="bottom-btn active" data-tab="explore">
+            <span>🪷</span>
+            <small>Explore</small>
+          </button>
+          <button type="button" class="bottom-btn" data-tab="reader">
+            <span>📖</span>
+            <small>Reader</small>
+          </button>
+          <button type="button" class="bottom-btn" data-tab="search">
+            <span>🔍</span>
+            <small>Search</small>
+          </button>
+          <button type="button" class="bottom-btn" data-tab="saved">
+            <span>🔖</span>
+            <small>Saved</small>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

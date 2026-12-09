@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  "static": {
+    "source": "dist",
+    "spa": true,
+    "headers": [
+      {
+        "path": "/*",
+        "set": {
+          "Referrer-Policy": "no-referrer"
+        }
+      }
+    ]
+  },
+  "schedules": {
+    "daily-slok-hourly": {
+      "task": "dailyBroadcast",
+      "cron": "0 * * * *"
+    }
+  }
+}
