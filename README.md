@@ -6,6 +6,7 @@ Read, search, bookmark, and share verses across **six complete Sanskrit scriptur
 
 - **Bot:** [@ARBhagavadGitaBot](https://t.me/ARBhagavadGitaBot)
 - **Mini App:** [https://app9020097346.tgcloud.ai/](https://app9020097346.tgcloud.ai/)
+- **Web Portal (GitHub Pages):** [https://itz-ashlynn.github.io/BhagavadGitaBot/](https://itz-ashlynn.github.io/BhagavadGitaBot/)
 - **Creator:** [Ashlynn Repository](https://t.me/Ashlynn_Repository)
 - **Scripture APIs:** [vedicscriptures.github.io](https://vedicscriptures.github.io/)
 

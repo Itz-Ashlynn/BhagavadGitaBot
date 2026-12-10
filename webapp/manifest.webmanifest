@@ -1,0 +1,21 @@
+{
+  "name": "Vedic Scriptures · Bhagavad Gita, Upanishads & Vedas",
+  "short_name": "Vedic Scriptures",
+  "description": "Read and search Bhagavad Gita (701 verses, 22 commentators), 108 Upanishads, and Four Vedas on Telegram Serverless and Web.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#231710",
+  "theme_color": "#231710",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./bot-avatar.jpg",
+      "sizes": "640x640",
+      "type": "image/jpeg"
+    }
+  ]
+}

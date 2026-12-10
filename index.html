@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" id="meta-theme-color" content="#231710" />
+    <meta
+      name="description"
+      content="Read and search Bhagavad Gita (701 verses, 22 commentators), all 108 Upanishads, and the Four Vedas in an interactive Desert Sand Telegram Mini App & Web Portal."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vedic Scriptures · Interactive Reader & Telegram Bot" />
+    <meta
+      property="og:description"
+      content="Bhagavad Gita, 108 Upanishads & Four Vedas interactive reader · By Ashlynn Repository."
+    />
+    <meta property="og:image" content="./dist/bot-avatar.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="./dist/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./dist/icon.svg" />
+    <link rel="apple-touch-icon" href="./dist/bot-avatar.jpg" />
+    <title>Vedic Scriptures · Interactive Reader &amp; Bot Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./dist/styles.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body data-scale="md" data-env="web">
+    <!-- Ambient Backdrop + Uiverse-inspired subtle radial lattice -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="sand-grid-pattern"></div>
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="app-shell">
+      <!-- Desktop / Tablet Persistent Glass Sidebar -->
+      <aside class="sidebar" aria-label="Primary Navigation">
+        <div>
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <img src="./dist/icon.svg" alt="" width="44" height="44" />
+            </div>
+            <div>
+              <h1>Vedic Scriptures</h1>
+              <p>Desert Sand Edition</p>
+            </div>
+          </div>
+
+          <nav class="nav-list" id="desktop-nav">
+            <button type="button" class="nav-btn active" data-tab="explore">
+              <span class="nav-icon" aria-hidden="true">🪷</span>
+              <span>Portal &amp; Explore</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="reader">
+              <span class="nav-icon" aria-hidden="true">📖</span>
+              <span>Scripture Reader</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="search">
+              <span class="nav-icon" aria-hidden="true">🔍</span>
+              <span>Library Search</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="saved">
+              <span class="nav-icon" aria-hidden="true">🔖</span>
+              <span>Saved &amp; Prefs</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-cta-wrap web-only-block">
+            <button
+              type="button"
+              class="ui-shine-btn full-width"
+              data-open-url="https://t.me/ARBhagavadGitaBot"
+            >
+              <span>Open Telegram Bot</span>
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path
+                  d="M3 8h10M9 4l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button
+            type="button"
+            class="creator-mini-btn"
+            data-open-url="https://t.me/Ashlynn_Repository"
+          >
+            <span class="creator-dot"></span>
+            <div>
+              <strong>Ashlynn Repository</strong>
+              <small>Bot &amp; Web Creator</small>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <div class="ui-status-pill" id="sync-badge">
+            <span class="pulse-dot"></span>
+            <span id="sync-badge-text">Live Vedic Scriptures API</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <!-- Sticky Glass Topbar -->
+        <header class="topbar">
+          <div class="topbar-brand">
+            <span class="brand-mark-sm" aria-hidden="true">
+              <img src="./dist/icon.svg" alt="" width="36" height="36" />
+            </span>
+            <div class="topbar-meta">
+              <span class="topbar-title" id="topbar-title">Vedic Scriptures</span>
+              <span class="topbar-sub">Gita · 108 Upanishads · 4 Vedas</span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="scale-switch" role="group" aria-label="Text size">
+              <button type="button" class="scale-btn" data-set-scale="sm" title="Smaller text">A-</button>
+              <button type="button" class="scale-btn active" data-set-scale="md" title="Default text">A</button>
+              <button type="button" class="scale-btn" data-set-scale="lg" title="Larger text">A+</button>
+            </div>
+            <div class="ui-tip-wrap">
+              <button
+                type="button"
+                class="icon-btn"
+                id="btn-random-top"
+                aria-label="Random Gita Slok"
+              >
+                🎲
+              </button>
+              <span class="ui-tip">Random Slok</span>
+            </div>
+            <!-- Uiverse-inspired Tactile Sun/Moon Theme Switch -->
+            <label class="ui-theme-switch" title="Toggle Desert Sand Light / Dark">
+              <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle Light Theme" />
+              <span class="ui-theme-slider">
+                <svg class="sun-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+                  <path
+                    d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <svg class="moon-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path
+                    d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>
+            </label>
+          </div>
+        </header>
+
+        <main class="content" id="app-content" tabindex="-1">
+          <!-- Explore & Web Showcase View -->
+          <section class="view active" id="view-explore" aria-labelledby="explore-heading">
+            <!-- Web / GitHub Pages Hero Portal Showcase (compact cleanly inside Mini App) -->
+            <div class="portal-hero glass ui-bento-card web-portal-card">
+              <div class="portal-hero-copy">
+                <div class="portal-pill-row">
+                  <span class="portal-pill">🕉 Telegram Serverless · Bot API 10.5</span>
+                  <span class="portal-pill muted-pill">Open JSON Library</span>
+                </div>
+                <h2 class="portal-title">
+                  Classical Sanskrit Wisdom, Engineered for Modern Speed.
+                </h2>
+                <p class="portal-desc">
+                  Explore all <strong>701 Bhagavad Gita sloks</strong> with
+                  <strong>22 classical &amp; modern commentators</strong>, <strong>108 Upanishads</strong>,
+                  and the <strong>Four Vedas</strong> — seamlessly inside Telegram or right in your browser.
+                </p>
+                <div class="portal-cta-row">
+                  <button type="button" class="ui-shine-btn" id="btn-hero-open-reader">
+                    <span>Open Web Reader</span>
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                      <path
+                        d="M3 8h10M9 4l4 4-4 4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-soft"
+                    data-open-url="https://t.me/ARBhagavadGitaBot"
+                  >
+                    ✈️ Launch @ARBhagavadGitaBot
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    data-open-url="https://github.com/Itz-Ashlynn/BhagavadGitaBot"
+                  >
+                    💻 GitHub Source
+                  </button>
+                </div>
+                <div class="portal-stats">
+                  <div class="stat-box">
+                    <strong>701</strong>
+                    <span>Gita Verses</span>
+                  </div>
+                  <div class="stat-box">
+                    <strong>108</strong>
+                    <span>Upanishads</span>
+                  </div>
+                  <div class="stat-box">
+                    <strong>22</strong>
+                    <span>Acharyas</span>
+                  </div>
+                  <div class="stat-box">
+                    <strong>20k+</strong>
+                    <span>Veda Mantras</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="portal-hero-visual">
+                <div class="avatar-showcase-frame">
+                  <div class="avatar-halo" aria-hidden="true"></div>
+                  <img
+                    src="./dist/bot-avatar.jpg"
+                    alt="Vedic Scriptures Bot Avatar"
+                    class="portal-avatar-img"
+                    width="220"
+                    height="220"
+                  />
+                  <div class="avatar-caption">
+                    <span>@ARBhagavadGitaBot</span>
+                    <small>Desert Sand Mini App</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Daily Gita Slok Card -->
+            <div class="hero-card glass ui-bento-card">
+              <div class="hero-eyebrow">
+                <span>☀️ Daily Bhagavad Gita Slok</span>
+                <span class="hero-ref-badge" id="daily-ref-badge">Loading…</span>
+              </div>
+              <h2 id="explore-heading" class="hero-sanskrit" lang="sa">
+                कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।
+              </h2>
+              <p class="hero-translation" id="daily-translation">
+                Loading today's sacred verse from Bhagavad Gita…
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="ui-shine-btn" id="btn-read-daily">
+                  <span>📖 Read Full Verse</span>
+                </button>
+                <button type="button" class="btn btn-soft" id="btn-random-hero">
+                  🎲 Random Slok
+                </button>
+                <button type="button" class="btn btn-ghost" id="btn-quick-search">
+                  🔍 Search Library
+                </button>
+              </div>
+            </div>
+
+            <!-- Uiverse-inspired Illuminated Search Capsule -->
+            <div class="ui-search-shell">
+              <div class="ui-search-glow" aria-hidden="true"></div>
+              <form id="quick-jump-form" class="ui-search-form">
+                <label class="sr-only" for="quick-jump-input">
+                  Jump to reference or search
+                </label>
+                <span class="ui-search-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19">
+                    <path
+                      fill="currentColor"
+                      d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
+                    />
+                  </svg>
+                </span>
+                <input
+                  id="quick-jump-input"
+                  type="text"
+                  placeholder="Jump or search: 2.47, isha 1, rigveda 1.1.1, karma…"
+                  autocomplete="off"
+                />
+                <button type="submit" class="ui-shine-btn compact">Explore →</button>
+              </form>
+            </div>
+
+            <div class="section-head">
+              <h3>Six Open Collections</h3>
+              <span class="muted">Tap any scripture to read</span>
+            </div>
+            <div class="collections-grid" id="collections-grid"></div>
+
+            <div id="continue-section" hidden>
+              <div class="section-head">
+                <h3>Continue Reading</h3>
+                <span class="muted">Recent passages</span>
+              </div>
+              <div class="history-chips" id="history-chips"></div>
+            </div>
+
+            <!-- Production Website Bento Showcase (Interactive across Web & Mobile) -->
+            <div class="section-head">
+              <h3>Interactive Features &amp; Architecture</h3>
+              <span class="muted">Try live lookups &amp; bot commands</span>
+            </div>
+            <div class="bento-grid">
+              <!-- Live Inline Playground Bento -->
+              <div class="glass ui-bento-card bento-span-2 playground-card">
+                <div class="bento-top">
+                  <div>
+                    <span class="creator-eyebrow">⚡ Live API Sandbox</span>
+                    <h4>Instant Verse &amp; Reference Preview</h4>
+                  </div>
+                  <span class="hero-ref-badge" id="playground-badge">BG 2.47</span>
+                </div>
+                <div class="chip-row scroll-chips" id="playground-chips">
+                  <button type="button" class="chip active" data-play="bhagavad-gita|2/47">2.47 · Gita</button>
+                  <button type="button" class="chip" data-play="bhagavad-gita|18/66">18.66 · Gita</button>
+                  <button type="button" class="chip" data-play="upanishads|isha/1">Isha #1</button>
+                  <button type="button" class="chip" data-play="rigveda|1/1/1">Rigveda 1.1.1</button>
+                  <button type="button" class="chip" data-play="yajurveda|40/1">Yajurveda 40.1</button>
+                  <button type="button" class="chip" data-play="samaveda|651">Samaveda #651</button>
+                </div>
+                <div class="playground-preview" id="playground-preview">
+                  <p class="playground-sa" lang="sa">
+                    कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।
+                  </p>
+                  <p class="playground-en">
+                    Thy right is to work only, but never with its fruits; let not the fruits of action be thy motive.
+                  </p>
+                </div>
+                <div class="playground-foot">
+                  <button type="button" class="btn btn-soft" id="btn-playground-open">
+                    📖 Open This in Reader →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bot Commands Bento -->
+              <div class="glass ui-bento-card">
+                <span class="creator-eyebrow">💬 Telegram Commands</span>
+                <h4>Click to Copy Any Command</h4>
+                <p class="muted" style="margin: 4px 0 12px">
+                  Works in private chats, groups, or inline anywhere via <code>@ARBhagavadGitaBot</code>.
+                </p>
+                <div class="cmd-chip-grid" id="cmd-copy-grid">
+                  <button type="button" class="chip cmd-pill" data-copy-cmd="/start">/start</button>
+                  <button type="button" class="chip cmd-pill" data-copy-cmd="/gita 2 47">/gita 2 47</button>
+                  <button type="button" class="chip cmd-pill" data-copy-cmd="/upanishads isha 1">/upanishads</button>
+                  <button type="button" class="chip cmd-pill" data-copy-cmd="/vedas">/vedas</button>
+                  <button type="button" class="chip cmd-pill" data-copy-cmd="/search karma">/search karma</button>
+                  <button type="button" class="chip cmd-pill" data-copy-cmd="/daily">/daily</button>
+                </div>
+              </div>
+
+              <!-- Platform Architecture Bento -->
+              <div class="glass ui-bento-card">
+                <span class="creator-eyebrow">🚀 Serverless Architecture</span>
+                <h4>Bot API 10.5 + `tgcloud`</h4>
+                <ul class="arch-list">
+                  <li>⚡ Edge V8 isolate with SQLite persistence</li>
+                  <li>🔍 Pre-indexed 701 Gita sloks &amp; 2,001 pages</li>
+                  <li>⏰ Hourly UTC Cron Daily Slok broadcast</li>
+                  <li>📱 Interactive Mini App + GitHub Pages portal</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Creator Attribution Banner -->
+            <div class="creator-banner glass ui-bento-card">
+              <div class="creator-banner-copy">
+                <span class="creator-eyebrow">✨ Creator &amp; Community</span>
+                <h4>Ashlynn Repository</h4>
+                <p>
+                  Crafted with the Desert Sand UI system, open-source MIT Uiverse components &amp;
+                  <strong>vedicscriptures.github.io</strong>.
+                </p>
+              </div>
+              <div class="creator-banner-actions">
+                <button
+                  type="button"
+                  class="ui-shine-btn"
+                  data-open-url="https://t.me/Ashlynn_Repository"
+                >
+                  <span>📢 @Ashlynn_Repository ↗</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-soft"
+                  data-open-url="https://github.com/Itz-Ashlynn/BhagavadGitaBot"
+                >
+                  💻 GitHub
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reader View -->
+          <section class="view" id="view-reader" aria-label="Scripture Reader">
+            <div class="reader-toolbar glass ui-bento-card">
+              <div class="reader-crumbs" id="reader-crumbs">
+                <select id="reader-col-select" aria-label="Collection">
+                  <option value="bhagavad-gita">🕉 Bhagavad Gita</option>
+                  <option value="upanishads">🪷 Upanishads (108)</option>
+                  <option value="rigveda">🔥 Rigveda</option>
+                  <option value="yajurveda">🪔 Yajurveda</option>
+                  <option value="samaveda">🎶 Samaveda</option>
+                  <option value="atharvaveda">🌿 Atharvaveda</option>
+                </select>
+                <div class="picker-slot" id="picker-slot"></div>
+              </div>
+              <div class="reader-step-bar">
+                <button type="button" class="btn btn-soft step-btn" id="btn-prev-verse">
+                  ← Prev
+                </button>
+                <button type="button" class="chip drawer-trigger" id="btn-toggle-drawer" title="Browse Chapters or Works">
+                  <span>📚</span>
+                  <span class="step-label" id="step-label">2.47</span>
+                  <span class="drawer-caret" aria-hidden="true">▾</span>
+                </button>
+                <button type="button" class="btn btn-soft step-btn" id="btn-next-verse">
+                  Next →
+                </button>
+              </div>
+              <div class="reader-comfort-row">
+                <span class="muted">Reading Size</span>
+                <div class="scale-switch" role="group" aria-label="Reader text size">
+                  <button type="button" class="scale-btn" data-set-scale="sm">A-</button>
+                  <button type="button" class="scale-btn active" data-set-scale="md">A</button>
+                  <button type="button" class="scale-btn" data-set-scale="lg">A+</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="browser-drawer" class="browser-drawer glass"></div>
+
+            <article class="verse-stage glass" id="verse-stage">
+              <div class="loading-stage">
+                <div class="ui-loader" aria-hidden="true"></div>
+                <div class="skeleton-loader" style="width:100%">
+                  <div class="sk sk-title"></div>
+                  <div class="sk sk-line"></div>
+                  <div class="sk sk-line short"></div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Search View -->
+          <section class="view" id="view-search" aria-label="Search Scriptures">
+            <div class="search-panel glass ui-bento-card">
+              <div class="ui-search-shell flat">
+                <div class="ui-search-glow" aria-hidden="true"></div>
+                <form id="search-form" class="ui-search-form">
+                  <span class="ui-search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="19" height="19">
+                      <path
+                        fill="currentColor"
+                        d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
+                      />
+                    </svg>
+                  </span>
+                  <input
+                    id="search-input"
+                    type="search"
+                    placeholder="Search karma, dharma, soul, 2.47, isha 1, agni…"
+                    autocomplete="off"
+                  />
+                  <button type="submit" class="ui-shine-btn compact">Search</button>
+                </form>
+              </div>
+              <div class="chip-row scroll-chips" id="search-scopes">
+                <button type="button" class="chip active" data-scope="all">All</button>
+                <button type="button" class="chip" data-scope="bhagavad-gita">Gita</button>
+                <button type="button" class="chip" data-scope="upanishads">Upanishads</button>
+                <button type="button" class="chip" data-scope="rigveda">Rigveda</button>
+                <button type="button" class="chip" data-scope="yajurveda">Yajurveda</button>
+                <button type="button" class="chip" data-scope="samaveda">Samaveda</button>
+                <button type="button" class="chip" data-scope="atharvaveda">Atharvaveda</button>
+              </div>
+              <div class="chip-row suggestions">
+                <span class="muted">Popular:</span>
+                <button type="button" class="chip suggestion" data-q="2.47">2.47</button>
+                <button type="button" class="chip suggestion" data-q="karma">karma</button>
+                <button type="button" class="chip suggestion" data-q="isha 1">isha 1</button>
+                <button type="button" class="chip suggestion" data-q="peace">peace</button>
+                <button type="button" class="chip suggestion" data-q="rigveda 1.1.1">rigveda 1.1.1</button>
+              </div>
+            </div>
+
+            <div class="results-list" id="search-results"></div>
+          </section>
+
+          <!-- Saved & Preferences View -->
+          <section class="view" id="view-saved" aria-label="Bookmarks and Preferences">
+            <div class="prefs-card glass ui-bento-card">
+              <div class="section-head" style="margin:0">
+                <h3>⚙️ Reader &amp; Daily Preferences</h3>
+                <span class="muted" id="prefs-status"></span>
+              </div>
+              <div class="prefs-grid">
+                <label class="field">
+                  <span>Display Language</span>
+                  <select id="pref-lang">
+                    <option value="both">Both (English + Hindi)</option>
+                    <option value="en">English Only</option>
+                    <option value="hi">Hindi Only</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Bhagavad Gita Commentator</span>
+                  <select id="pref-author"></select>
+                </label>
+                <div class="field">
+                  <span>Daily Slok Reminder</span>
+                  <div class="toggle-field-box">
+                    <label class="ui-toggle">
+                      <input type="checkbox" id="pref-daily-check" aria-label="Enable Daily Slok Reminder" />
+                      <span class="ui-toggle-track"></span>
+                    </label>
+                    <span class="muted" id="pref-daily-label">Paused</span>
+                  </div>
+                </div>
+                <label class="field">
+                  <span>Daily Delivery Hour (UTC)</span>
+                  <select id="pref-hour"></select>
+                </label>
+              </div>
+              <div class="prefs-actions">
+                <button type="button" class="ui-shine-btn" id="btn-save-prefs">
+                  <span>Save Preferences</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <h3>🔖 Saved Bookmarks</h3>
+              <span class="muted" id="bookmarks-count">0 saved</span>
+            </div>
+            <div class="results-list" id="bookmarks-list"></div>
+
+            <div class="creator-banner glass ui-bento-card">
+              <div class="creator-banner-copy">
+                <span class="creator-eyebrow">🪷 Credits</span>
+                <h4>Creator: Ashlynn Repository</h4>
+                <p>Open Sanskrit wisdom from vedicscriptures.github.io · Telegram Serverless &amp; Web Portal.</p>
+              </div>
+              <div class="creator-banner-actions">
+                <button
+                  type="button"
+                  class="ui-shine-btn"
+                  data-open-url="https://t.me/Ashlynn_Repository"
+                >
+                  <span>📢 Channel ↗</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-soft"
+                  data-open-url="https://vedicscriptures.github.io/"
+                >
+                  🌐 API Docs
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="bottom-nav" id="mobile-nav" aria-label="Mobile Navigation">
+          <button type="button" class="bottom-btn active" data-tab="explore">
+            <span class="bottom-icon" aria-hidden="true">🪷</span>
+            <small>Explore</small>
+          </button>
+          <button type="button" class="bottom-btn" data-tab="reader">
+            <span class="bottom-icon" aria-hidden="true">📖</span>
+            <small>Reader</small>
+          </button>
+          <button type="button" class="bottom-btn" data-tab="search">
+            <span class="bottom-icon" aria-hidden="true">🔍</span>
+            <small>Search</small>
+          </button>
+          <button type="button" class="bottom-btn" data-tab="saved">
+            <span class="bottom-icon" aria-hidden="true">🔖</span>
+            <small>Saved</small>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./dist/app.js"></script>
+  </body>
+</html>

@@ -112,12 +112,42 @@ function applyThemeChrome(isLight) {
   const bgHex = isLight ? '#FFF6E8' : '#231710';
   const headerHex = isLight ? '#FFF6E8' : '#2D1D14';
   document.documentElement.classList.toggle('theme-light', isLight);
+  const toggleEl = $('theme-toggle-checkbox');
+  if (toggleEl) toggleEl.checked = Boolean(isLight);
   const meta = $('meta-theme-color');
   if (meta) meta.setAttribute('content', bgHex);
   try {
     tg?.setBackgroundColor?.(bgHex);
     tg?.setHeaderColor?.(headerHex);
   } catch {}
+}
+
+function readJsonStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonStorage(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
+
+function getWebDailyGitaRef() {
+  const now = new Date();
+  const startOfYear = Date.UTC(now.getUTCFullYear(), 0, 1);
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const dayNum = Math.floor((today - startOfYear) / 86400000);
+  let idx = ((now.getUTCFullYear() * 137 + dayNum * 79) % 701 + 701) % 701;
+  for (let i = 0; i < GITA_COUNTS.length; i++) {
+    if (idx < GITA_COUNTS[i]) return { chapter: i + 1, verse: idx + 1 };
+    idx -= GITA_COUNTS[i];
+  }
+  return { chapter: 2, verse: 47 };
 }
 
 function syncTheme() {
@@ -268,7 +298,10 @@ function populatePrefsForm() {
     .map((a) => `<option value="${escapeHtml(a.key)}">${escapeHtml(a.name)}</option>`)
     .join('');
   $('pref-author').value = state.author;
-  $('pref-daily').value = state.dailySub ? 'on' : 'off';
+  const dailyChk = $('pref-daily-check');
+  if (dailyChk) dailyChk.checked = Boolean(state.dailySub);
+  const dailyLbl = $('pref-daily-label');
+  if (dailyLbl) dailyLbl.textContent = state.dailySub ? 'Active (Daily UTC)' : 'Paused';
   $('pref-hour').innerHTML = Array.from({ length: 24 }, (_, h) => {
     const label = `${String(h).padStart(2, '0')}:00 UTC`;
     return `<option value="${h}">${label}</option>`;
@@ -284,10 +317,13 @@ async function openPassage(col, ref) {
 
   const stage = $('verse-stage');
   stage.innerHTML = `
-    <div class="skeleton-loader">
-      <div class="sk sk-title"></div>
-      <div class="sk sk-line"></div>
-      <div class="sk sk-line short"></div>
+    <div class="loading-stage">
+      <div class="ui-loader" aria-hidden="true"></div>
+      <div class="skeleton-loader" style="width:100%">
+        <div class="sk sk-title"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line short"></div>
+      </div>
     </div>
   `;
   renderPickers(col, ref);
@@ -298,13 +334,22 @@ async function openPassage(col, ref) {
       payload = await callServerless('getPassage', { collection: col, ref });
     } else {
       payload = await fetchPassageDirect(col, ref);
+      payload.bookmarked = state.bookmarks.some(
+        (b) => b.collection === col && String(b.refKey) === String(payload.ref)
+      );
+      const niceTitle = `${DEFAULT_COLLECTIONS.find((c) => c.id === col)?.title || col} ${String(payload.ref).replace(/\//g, '.')}`;
+      state.history = [
+        { collection: col, refKey: payload.ref, title: niceTitle },
+        ...state.history.filter((h) => !(h.collection === col && h.refKey === payload.ref)),
+      ].slice(0, 12);
+      writeJsonStorage('vs_history', state.history);
+      renderHistory();
     }
     state.currentData = payload;
     state.bookmarked = Boolean(payload.bookmarked);
     renderPassageCard(payload);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (hasServerless) {
-      // Refresh local history list silently
       callServerless('getBootstrap', {}).then((boot) => {
         state.history = boot.history || [];
         renderHistory();
@@ -568,8 +613,9 @@ function renderPassageCard(payload) {
       )
       .join('')}
     <div class="verse-actions">
-      <button type="button" class="btn btn-soft" id="btn-copy-verse">📋 Copy</button>
-      ${hasServerless ? `<button type="button" class="btn btn-primary" id="btn-send-chat">💬 Send to Chat</button>` : ''}
+      <button type="button" class="btn btn-soft" id="btn-copy-verse">📋 Copy Text</button>
+      <button type="button" class="btn btn-soft" id="btn-copy-link">🔗 Copy Link</button>
+      ${hasServerless ? `<button type="button" class="ui-shine-btn" id="btn-send-chat">💬 Send to Chat</button>` : ''}
       ${tg?.switchInlineQuery ? `<button type="button" class="btn btn-soft" id="btn-share-inline">📤 Share Inline</button>` : ''}
     </div>
   `;
@@ -596,6 +642,18 @@ function renderPassageCard(payload) {
     }
   });
 
+  $('btn-copy-link')?.addEventListener('click', async () => {
+    const shareUrl = new URL(window.location.href);
+    shareUrl.search = `?col=${encodeURIComponent(col)}&ref=${encodeURIComponent(payload.ref)}`;
+    shareUrl.hash = '';
+    try {
+      await navigator.clipboard.writeText(shareUrl.toString());
+      showToast('Passage link copied 🔗');
+    } catch {
+      showToast('Could not copy link');
+    }
+  });
+
   $('btn-send-chat')?.addEventListener('click', async () => {
     try {
       await callServerless('sendToChat', { collection: col, ref: payload.ref });
@@ -613,7 +671,27 @@ function renderPassageCard(payload) {
 async function toggleBookmarkAction(col, ref, title, snippet = '') {
   haptic('medium');
   if (!hasServerless) {
-    showToast('Open inside Telegram to sync bookmarks');
+    const refStr = String(ref);
+    const exists = state.bookmarks.findIndex((b) => b.collection === col && String(b.refKey) === refStr);
+    let saved = false;
+    if (exists >= 0) {
+      state.bookmarks.splice(exists, 1);
+    } else {
+      state.bookmarks.unshift({
+        collection: col,
+        refKey: refStr,
+        title: title || `${col} ${refStr.replace(/\//g, '.')}`,
+        snippet: String(snippet || '').slice(0, 200),
+      });
+      saved = true;
+    }
+    writeJsonStorage('vs_bookmarks', state.bookmarks);
+    state.bookmarked = saved;
+    renderBookmarks();
+    if (state.currentData && state.col === col && state.ref === ref) {
+      renderPassageCard(state.currentData);
+    }
+    showToast(saved ? 'Saved to browser bookmarks 🔖' : 'Removed from bookmarks');
     return;
   }
   try {
@@ -673,6 +751,49 @@ function stepCurrent(delta) {
   }
 }
 
+function tryDirectWebRef(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  let m = s.match(/^(?:bg|gita|bhagavad[\s-]?gita)?\s*(\d{1,2})[\s.:/,-]+(\d{1,2})$/i);
+  if (m) {
+    const ch = Number(m[1]);
+    const v = Number(m[2]);
+    if (ch >= 1 && ch <= 18 && v >= 1 && v <= (GITA_COUNTS[ch - 1] || 78) + 1) {
+      return { collection: 'bhagavad-gita', refKey: `${ch}/${v}`, title: `Bhagavad Gita ${ch}.${v}` };
+    }
+  }
+  m = s.match(/^(?:rigveda|rig|rv)\s+(\d{1,2})(?:[\s.:/,-]+(\d{1,3}))?(?:[\s.:/,-]+(\d{1,3}))?$/i);
+  if (m) {
+    const ref = `${m[1]}/${m[2] || 1}/${m[3] || 1}`;
+    return { collection: 'rigveda', refKey: ref, title: `Rigveda ${ref.replace(/\//g, '.')}` };
+  }
+  m = s.match(/^(?:yajurveda|yajur|yv)\s+(\d{1,2})(?:[\s.:/,-]+(\d{1,3}))?$/i);
+  if (m) {
+    const ref = `${m[1]}/${m[2] || 1}`;
+    return { collection: 'yajurveda', refKey: ref, title: `Yajurveda ${ref.replace(/\//g, '.')}` };
+  }
+  m = s.match(/^(?:samaveda|sama|sv)\s+(\d{1,4})$/i);
+  if (m) {
+    return { collection: 'samaveda', refKey: `${m[1]}`, title: `Samaveda #${m[1]}` };
+  }
+  m = s.match(/^(?:atharvaveda|atharva|av)\s+(\d{1,2})(?:[\s.:/,-]+(\d{1,3}))?(?:[\s.:/,-]+(\d{1,3}))?$/i);
+  if (m) {
+    const ref = `${m[1]}/${m[2] || 1}/${m[3] || 1}`;
+    return { collection: 'atharvaveda', refKey: ref, title: `Atharvaveda ${ref.replace(/\//g, '.')}` };
+  }
+  m = s.match(/^([a-z-]+)(?:\s+upanishad)?(?:[\s.:/,-]+(\d{1,4}))?$/i);
+  if (m) {
+    const slug = m[1].toLowerCase().replace(/upanishad$/, '');
+    const work = state.upanishads.find((w) => w.id === slug || w.id.startsWith(slug));
+    if (work || slug === 'isha' || slug === 'katha' || slug === 'kena' || slug === 'mundaka') {
+      const id = work?.id || slug;
+      const n = m[2] || '1';
+      return { collection: 'upanishads', refKey: `${id}/${n}`, title: `${work?.title || id} #${n}` };
+    }
+  }
+  return null;
+}
+
 async function runSearch(query) {
   const q = String(query || '').trim();
   if (!q) return;
@@ -680,7 +801,7 @@ async function runSearch(query) {
   switchTab('search');
 
   const out = $('search-results');
-  out.innerHTML = `<div class="glass" style="padding:16px"><div class="sk sk-title"></div><div class="sk sk-line" style="margin-top:10px"></div></div>`;
+  out.innerHTML = `<div class="glass loading-stage" style="padding:20px"><div class="ui-loader" aria-hidden="true"></div></div>`;
 
   try {
     let results = [];
@@ -688,6 +809,13 @@ async function runSearch(query) {
       const res = await callServerless('searchScriptures', { query: q, scope: state.searchScope });
       results = res.results || [];
     } else {
+      const direct = tryDirectWebRef(q);
+      if (direct && (state.searchScope === 'all' || state.searchScope === direct.collection)) {
+        results.push({
+          ...direct,
+          snippet: 'Direct reference match — tap to open in Reader',
+        });
+      }
       if (!state.dataJsonCache) {
         state.dataJsonCache = await fetchJson('/data.json');
       }
@@ -808,7 +936,45 @@ function renderBrowserDrawer() {
   });
 }
 
+async function loadPlaygroundSample(col, ref) {
+  const prev = $('playground-preview');
+  const badge = $('playground-badge');
+  if (!prev || !badge) return;
+  badge.textContent = `${col === 'bhagavad-gita' ? 'BG' : col.toUpperCase()} ${ref.replace(/\//g, '.')}`;
+  prev.dataset.activeCol = col;
+  prev.dataset.activeRef = ref;
+  prev.innerHTML = `<div class="skeleton-loader"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>`;
+  try {
+    const payload = hasServerless
+      ? await callServerless('getPassage', { collection: col, ref })
+      : await fetchPassageDirect(col, ref);
+    let sa = '';
+    let en = '';
+    if (col === 'bhagavad-gita') {
+      sa = payload.data.slok?.slok || '';
+      en = payload.data.slok?.siva?.et || payload.data.slok?.tej?.ht || '';
+    } else if (col === 'upanishads') {
+      sa = payload.data.record?.text || '';
+      en = payload.data.record?.iast || payload.data.meta?.title || '';
+    } else {
+      sa = payload.data.mantra?.text || '';
+      en = payload.data.mantra?.translations?.en || payload.data.mantra?.translations?.hi || payload.data.mantra?.iast || '';
+    }
+    prev.innerHTML = `
+      <p class="playground-sa" lang="sa">${escapeHtml(sa)}</p>
+      <p class="playground-en">${escapeHtml(en)}</p>
+    `;
+  } catch {
+    prev.innerHTML = `<p class="playground-en">Could not load preview for ${escapeHtml(col)} ${escapeHtml(ref)}.</p>`;
+  }
+}
+
 async function init() {
+  document.body.dataset.env = hasServerless ? 'miniapp' : 'web';
+  const syncText = $('sync-badge-text');
+  if (syncText) {
+    syncText.textContent = hasServerless ? 'Telegram Serverless Cloud' : 'GitHub Pages · Live Vedic API';
+  }
   setScale(localStorage.getItem('vs_scale') || 'md');
 
   if (tg) {
@@ -836,11 +1002,44 @@ async function init() {
     btn.addEventListener('click', () => openExternalUrl(btn.dataset.openUrl));
   });
 
-  $('btn-theme-toggle').addEventListener('click', () => {
-    const nextLight = !document.documentElement.classList.contains('theme-light');
+  document.querySelectorAll('[data-copy-cmd]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const cmd = btn.dataset.copyCmd;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        showToast(`Copied ${cmd} 📋`);
+      } catch {
+        showToast(cmd);
+      }
+    });
+  });
+
+  $('theme-toggle-checkbox')?.addEventListener('change', (ev) => {
+    const nextLight = Boolean(ev.target.checked);
     localStorage.setItem('vs_theme', nextLight ? 'light' : 'dark');
     applyThemeChrome(nextLight);
     haptic('light');
+  });
+
+  $('pref-daily-check')?.addEventListener('change', (ev) => {
+    const dailyLbl = $('pref-daily-label');
+    if (dailyLbl) {
+      dailyLbl.textContent = ev.target.checked ? 'Active (Daily UTC)' : 'Paused';
+    }
+  });
+
+  $('playground-chips')?.querySelectorAll('[data-play]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('playground-chips').querySelectorAll('[data-play]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const [col, ref] = btn.dataset.play.split('|');
+      loadPlaygroundSample(col, ref);
+    });
+  });
+
+  $('btn-playground-open')?.addEventListener('click', () => {
+    const prev = $('playground-preview');
+    openPassage(prev?.dataset.activeCol || 'bhagavad-gita', prev?.dataset.activeRef || '2/47');
   });
 
   document.addEventListener('keydown', (ev) => {
@@ -878,9 +1077,9 @@ async function init() {
     e.preventDefault();
     const val = $('quick-jump-input').value.trim();
     if (!val) return;
-    const gMatch = val.match(/^(?:bg|gita)?\s*(\d{1,2})[\s.:/,-]+(\d{1,2})$/i);
-    if (gMatch) {
-      openPassage('bhagavad-gita', `${gMatch[1]}/${gMatch[2]}`);
+    const direct = tryDirectWebRef(val);
+    if (direct) {
+      openPassage(direct.collection, direct.refKey);
       return;
     }
     if (hasServerless) {
@@ -916,11 +1115,18 @@ async function init() {
   $('btn-save-prefs').addEventListener('click', async () => {
     state.langPref = $('pref-lang').value;
     state.author = $('pref-author').value;
-    state.dailySub = $('pref-daily').value === 'on';
+    state.dailySub = Boolean($('pref-daily-check')?.checked);
     state.dailyHourUtc = Number($('pref-hour').value);
 
     if (!hasServerless) {
-      showToast('Preferences applied locally');
+      writeJsonStorage('vs_prefs', {
+        langPref: state.langPref,
+        author: state.author,
+        dailySub: state.dailySub,
+        dailyHourUtc: state.dailyHourUtc,
+      });
+      $('prefs-status').textContent = 'Saved ✓';
+      showToast('Preferences saved to browser storage ✓');
       return;
     }
     try {
@@ -937,11 +1143,25 @@ async function init() {
     }
   });
 
+  if (!hasServerless) {
+    const savedPrefs = readJsonStorage('vs_prefs', null);
+    if (savedPrefs) {
+      state.langPref = savedPrefs.langPref || 'both';
+      state.author = savedPrefs.author || 'siva';
+      state.dailySub = Boolean(savedPrefs.dailySub);
+      state.dailyHourUtc = savedPrefs.dailyHourUtc ?? 2;
+    }
+    state.bookmarks = readJsonStorage('vs_bookmarks', []);
+    state.history = readJsonStorage('vs_history', []);
+  }
+
   renderCollections();
+  renderHistory();
+  renderBookmarks();
   populatePrefsForm();
 
-  // Bootstrap from Telegram Serverless (or public fallback)
-  let dailyRef = { chapter: 2, verse: 47 };
+  // Bootstrap from Telegram Serverless (or public Vedic Scriptures API on GitHub Pages)
+  let dailyRef = getWebDailyGitaRef();
   try {
     if (hasServerless) {
       const boot = await callServerless('getBootstrap', {});
@@ -968,15 +1188,19 @@ async function init() {
       populatePrefsForm();
     } else {
       const [slok, upList] = await Promise.all([
-        fetchJson('/bhagavad-gita/2/47/'),
+        fetchJson(`/bhagavad-gita/${dailyRef.chapter}/${dailyRef.verse}/`),
         fetchJson('/upanishads/').catch(() => []),
       ]);
       state.upanishads = upList;
-      $('daily-ref-badge').textContent = 'BG 2.47';
+      $('daily-ref-badge').textContent = `BG ${dailyRef.chapter}.${dailyRef.verse}`;
       document.querySelector('.hero-sanskrit').textContent = slok.slok;
-      $('daily-translation').textContent = slok.siva?.et || '';
+      $('daily-translation').textContent = slok.siva?.et || slok.tej?.ht || '';
     }
   } catch {}
+
+  $('btn-hero-open-reader')?.addEventListener('click', () => {
+    openPassage('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);
+  });
 
   $('btn-read-daily').addEventListener('click', () => {
     openPassage('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);

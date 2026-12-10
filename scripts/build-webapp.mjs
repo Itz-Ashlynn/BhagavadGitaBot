@@ -17,6 +17,18 @@ for (const name of fs.readdirSync(srcDir)) {
   }
 }
 
+// Disable Jekyll processing for GitHub Pages and static servers
+fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
+fs.writeFileSync(path.join(root, '.nojekyll'), '', 'utf8');
+
+// Emit root index.html for GitHub Pages (main / root), loading assets from ./dist/
+const rawIndex = fs.readFileSync(path.join(srcDir, 'index.html'), 'utf8');
+const ghPagesIndex = rawIndex
+  .replace(/href="\.\/(styles\.css|icon\.svg|bot-avatar\.jpg|manifest\.webmanifest)"/g, 'href="./dist/$1"')
+  .replace(/content="\.\/(bot-avatar\.jpg)"/g, 'content="./dist/$1"')
+  .replace(/src="\.\/(app\.js|icon\.svg|bot-avatar\.jpg)"/g, 'src="./dist/$1"');
+fs.writeFileSync(path.join(root, 'index.html'), ghPagesIndex, 'utf8');
+
 const avatarPath = path.join(srcDir, 'bot-avatar.jpg');
 if (fs.existsSync(avatarPath)) {
   const b64 = fs.readFileSync(avatarPath).toString('base64');
