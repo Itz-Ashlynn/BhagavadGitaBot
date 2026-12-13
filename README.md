@@ -33,8 +33,8 @@ Read, search, bookmark, and share verses across **six complete Sanskrit scriptur
 - **Cloud Bookmarks & Daily Slok Cron (`schedules`)**:
   - Save verses across any collection into SQLite (`bookmarks`) synced between the bot chat and the Mini App.
   - Subscribe to daily Bhagavad Gita Slok delivery at your chosen UTC hour via the hourly cron schedule (`dailyBroadcast`).
-- **Responsive Modern Mini App (`dist/`)**:
-  - Mobile-first warm **Desert Sand** (`#3E2A1F` · `#6B4426` · `#A0673A` · `#D9A870` · `#F4D9B6` · `#FFF6E8`) glassmorphism UI (`360px` phones, `768px` tablets, `1024px+` desktop) with light/dark modes, reading scale (`A-` / `A` / `A+`), collapsible commentaries, and Telegram `BackButton` + `HapticFeedback`.
+- **Responsive Modern Mini App & Web Portal (`dist/`)**:
+  - Mobile-first spatial smoked glassmorphism UI (`360px` phones, `768px` tablets, `1024px+` desktop) with light/dark modes, reading scale (`A-` / `A` / `A+`), collapsible commentaries, and Telegram `BackButton` + `HapticFeedback`.
   - Bidirectional `Telegram.WebApp.Serverless.call(...)` integration for search, reading history, bookmarks, preferences, and sending passages straight to your bot chat.
 
 ---
@@ -83,7 +83,7 @@ BhagavadGitaBot/
 │   │   ├── syncIndex.js           # Self-chaining indexer for Gita 701 verses + library data.json
 │   │   └── dailyBroadcast.js      # Hourly UTC cron delivery with 429/403 handling
 │   └── lib/                       # Shared pure & SDK helpers
-├── webapp/                        # Mini App source (HTML/CSS/JS + Desert Sand icon.svg & bot-avatar.jpg)
+├── webapp/                        # Mini App & GitHub Pages source (HTML/CSS/JS + icon.svg & bot-avatar.jpg)
 ├── dist/                          # Built Mini App static bundle deployed to tgcloud
 ├── scripts/build-webapp.mjs       # Builds webapp/ -> dist/
 ├── tests/bot.test.mjs             # Unit & live API contract tests

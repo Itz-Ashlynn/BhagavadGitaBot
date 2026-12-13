@@ -109,8 +109,8 @@ async function fetchJson(path) {
 }
 
 function applyThemeChrome(isLight) {
-  const bgHex = isLight ? '#FFF6E8' : '#231710';
-  const headerHex = isLight ? '#FFF6E8' : '#2D1D14';
+  const bgHex = isLight ? '#FBF3E6' : '#15110E';
+  const headerHex = isLight ? '#FFF9F0' : '#241A13';
   document.documentElement.classList.toggle('theme-light', isLight);
   const toggleEl = $('theme-toggle-checkbox');
   if (toggleEl) toggleEl.checked = Boolean(isLight);
@@ -238,17 +238,23 @@ function renderCollections() {
 function renderHistory() {
   const sec = $('continue-section');
   const wrap = $('history-chips');
+  if (!sec || !wrap) return;
   if (!state.history?.length) {
     sec.hidden = true;
     return;
   }
   sec.hidden = false;
   wrap.innerHTML = state.history
-    .slice(0, 8)
+    .slice(0, 4)
     .map(
       (h) => `
-      <button type="button" class="chip" data-hist-col="${escapeHtml(h.collection)}" data-hist-ref="${escapeHtml(h.refKey)}">
-        ${escapeHtml(h.title)}
+      <button type="button" class="activity-row" data-hist-col="${escapeHtml(h.collection)}" data-hist-ref="${escapeHtml(h.refKey)}">
+        <span class="act-avatar">📖</span>
+        <div class="act-copy">
+          <strong>${escapeHtml(h.title)}</strong>
+          <small>${escapeHtml(h.collection)} · Recent reading</small>
+        </div>
+        <span class="act-pill">Open</span>
       </button>
     `
     )
@@ -938,7 +944,7 @@ function renderBrowserDrawer() {
 
 async function loadPlaygroundSample(col, ref) {
   const prev = $('playground-preview');
-  const badge = $('playground-badge');
+  const badge = $('daily-ref-badge');
   if (!prev || !badge) return;
   badge.textContent = `${col === 'bhagavad-gita' ? 'BG' : col.toUpperCase()} ${ref.replace(/\//g, '.')}`;
   prev.dataset.activeCol = col;
@@ -961,11 +967,11 @@ async function loadPlaygroundSample(col, ref) {
       en = payload.data.mantra?.translations?.en || payload.data.mantra?.translations?.hi || payload.data.mantra?.iast || '';
     }
     prev.innerHTML = `
-      <p class="playground-sa" lang="sa">${escapeHtml(sa)}</p>
-      <p class="playground-en">${escapeHtml(en)}</p>
+      <h4 id="explore-heading" class="hero-sanskrit" lang="sa">${escapeHtml(sa)}</h4>
+      <p class="hero-translation" id="daily-translation">${escapeHtml(en)}</p>
     `;
   } catch {
-    prev.innerHTML = `<p class="playground-en">Could not load preview for ${escapeHtml(col)} ${escapeHtml(ref)}.</p>`;
+    prev.innerHTML = `<p class="hero-translation">Could not load preview for ${escapeHtml(col)} ${escapeHtml(ref)}.</p>`;
   }
 }
 
@@ -1014,6 +1020,13 @@ async function init() {
     });
   });
 
+  document.querySelectorAll('[data-jump-col]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [col, ref] = btn.dataset.jumpCol.split('|');
+      openPassage(col, ref || '1/1');
+    });
+  });
+
   $('theme-toggle-checkbox')?.addEventListener('change', (ev) => {
     const nextLight = Boolean(ev.target.checked);
     localStorage.setItem('vs_theme', nextLight ? 'light' : 'dark');
@@ -1028,18 +1041,19 @@ async function init() {
     }
   });
 
+  let dailyRef = getWebDailyGitaRef();
+
   $('playground-chips')?.querySelectorAll('[data-play]').forEach((btn) => {
     btn.addEventListener('click', () => {
       $('playground-chips').querySelectorAll('[data-play]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      const [col, ref] = btn.dataset.play.split('|');
-      loadPlaygroundSample(col, ref);
+      if (btn.dataset.play === 'daily') {
+        loadPlaygroundSample('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);
+      } else {
+        const [col, ref] = btn.dataset.play.split('|');
+        loadPlaygroundSample(col, ref);
+      }
     });
-  });
-
-  $('btn-playground-open')?.addEventListener('click', () => {
-    const prev = $('playground-preview');
-    openPassage(prev?.dataset.activeCol || 'bhagavad-gita', prev?.dataset.activeRef || '2/47');
   });
 
   document.addEventListener('keydown', (ev) => {
@@ -1050,9 +1064,17 @@ async function init() {
     else if (ev.key === 'ArrowRight') stepCurrent(1);
   });
 
-  $('btn-random-top').addEventListener('click', openRandomGita);
-  $('btn-random-hero').addEventListener('click', openRandomGita);
-  $('btn-quick-search').addEventListener('click', () => {
+  $('btn-random-top')?.addEventListener('click', openRandomGita);
+  $('btn-random-hero')?.addEventListener('click', openRandomGita);
+  $('btn-random-dock')?.addEventListener('click', openRandomGita);
+  $('btn-rail-random')?.addEventListener('click', openRandomGita);
+  $('btn-rail-daily')?.addEventListener('click', () => {
+    openPassage('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);
+  });
+  $('btn-open-all-cols')?.addEventListener('click', () => {
+    $('collections-grid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('btn-quick-search')?.addEventListener('click', () => {
     switchTab('search');
     $('search-input').focus();
   });
@@ -1161,7 +1183,6 @@ async function init() {
   populatePrefsForm();
 
   // Bootstrap from Telegram Serverless (or public Vedic Scriptures API on GitHub Pages)
-  let dailyRef = getWebDailyGitaRef();
   try {
     if (hasServerless) {
       const boot = await callServerless('getBootstrap', {});
@@ -1179,6 +1200,11 @@ async function init() {
       if (boot.daily?.slok) {
         dailyRef = { chapter: boot.daily.chapter, verse: boot.daily.verse };
         $('daily-ref-badge').textContent = `BG ${dailyRef.chapter}.${dailyRef.verse}`;
+        const prev = $('playground-preview');
+        if (prev) {
+          prev.dataset.activeCol = 'bhagavad-gita';
+          prev.dataset.activeRef = `${dailyRef.chapter}/${dailyRef.verse}`;
+        }
         document.querySelector('.hero-sanskrit').textContent = boot.daily.slok.slok;
         $('daily-translation').textContent = boot.daily.slok.siva?.et || boot.daily.slok.tej?.ht || '';
       }
@@ -1193,6 +1219,11 @@ async function init() {
       ]);
       state.upanishads = upList;
       $('daily-ref-badge').textContent = `BG ${dailyRef.chapter}.${dailyRef.verse}`;
+      const prev = $('playground-preview');
+      if (prev) {
+        prev.dataset.activeCol = 'bhagavad-gita';
+        prev.dataset.activeRef = `${dailyRef.chapter}/${dailyRef.verse}`;
+      }
       document.querySelector('.hero-sanskrit').textContent = slok.slok;
       $('daily-translation').textContent = slok.siva?.et || slok.tej?.ht || '';
     }
@@ -1202,8 +1233,11 @@ async function init() {
     openPassage('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);
   });
 
-  $('btn-read-daily').addEventListener('click', () => {
-    openPassage('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);
+  $('btn-read-daily')?.addEventListener('click', () => {
+    const prev = $('playground-preview');
+    const col = prev?.dataset.activeCol || 'bhagavad-gita';
+    const ref = prev?.dataset.activeRef || `${dailyRef.chapter}/${dailyRef.verse}`;
+    openPassage(col, ref);
   });
 
   // Check URL deep-link query params (?col=...&ref=...) or start_param or #saved

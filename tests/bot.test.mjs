@@ -237,6 +237,8 @@ test('runtime safety & creator metadata: no dynamic imports in tgcloud and valid
   const distCss = fs.readFileSync(path.resolve('dist/styles.css'), 'utf8');
   assert.ok(distHtml.includes('./styles.css') && distHtml.includes('./app.js') && distHtml.includes('./icon.svg'));
   assert.ok(rootHtml.includes('./dist/styles.css') && rootHtml.includes('./dist/app.js') && rootHtml.includes('./dist/bot-avatar.jpg'));
+  assert.ok(distHtml.includes('<title>Bhagavad Gita'));
+  assert.equal(/desert sand/i.test(distHtml), false, 'Visible HTML must not brand itself as Desert Sand');
   assert.ok(fs.existsSync(path.resolve('.nojekyll')));
   assert.ok(distCss.includes('#3E2A1F') && distCss.includes('#D9A870') && distCss.includes('.ui-shine-btn') && distCss.includes('.ui-theme-switch'));
 });
