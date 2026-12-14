@@ -6,555 +6,628 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" id="meta-theme-color" content="#18130f" />
+    <meta name="theme-color" id="meta-theme-color" content="#0e0d0c" />
     <meta
       name="description"
-      content="Bhagavad Gita & Vedic Scriptures — Read all 701 Gita sloks with 22 commentators, 108 Upanishads, and Four Vedas inside a sleek glassmorphism web & Telegram Mini App."
+      content="Bhagavad Gita — Read all 701 verses with 22 commentators, 108 Upanishads, and the Four Vedas inside an interactive Web Portal and Telegram Mini App."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Bhagavad Gita · Vedic Scriptures Portal & Mini App" />
+    <meta property="og:title" content="Bhagavad Gita · Sacred Sanskrit Library & Telegram Bot" />
     <meta
       property="og:description"
-      content="Explore 701 Bhagavad Gita verses, 108 Upanishads, and 4 Vedas · Created by Ashlynn Repository."
+      content="701 Bhagavad Gita verses across 18 chapters, 22 commentators, 108 Upanishads, and the Four Vedas."
     />
     <meta property="og:image" content="./bot-avatar.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./bot-avatar.jpg" />
-    <title>Bhagavad Gita · Vedic Scriptures Portal</title>
+    <title>Bhagavad Gita · Sacred Sanskrit Scriptures</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
   <body data-scale="md" data-env="web">
-    <!-- Warm Spatial Ambient Backdrop (VisionOS-style blurred studio lighting behind glass) -->
-    <div class="ambient-bg" aria-hidden="true">
-      <div class="sand-grid-pattern"></div>
-      <div class="lamp-orb orb-1"></div>
-      <div class="lamp-orb orb-2"></div>
-      <div class="lamp-orb orb-3"></div>
+    <!-- Ambient Backdrop framing the smoked glass shell -->
+    <div class="stage-backdrop" aria-hidden="true">
+      <div class="backdrop-ring ring-a"></div>
+      <div class="backdrop-ring ring-b"></div>
+      <div class="backdrop-sheen"></div>
     </div>
 
-    <div class="spatial-stage">
-      <!-- Floating Pill Side Dock (Desktop / Tablet >= 900px) -->
-      <aside class="floating-dock glass-pill" aria-label="Primary Navigation">
-        <div class="dock-brand" title="Bhagavad Gita">
-          <img src="./icon.svg" alt="Bhagavad Gita" width="38" height="38" />
-        </div>
-
-        <nav class="dock-nav" id="desktop-nav">
-          <div class="ui-tip-wrap dock-tip">
-            <button type="button" class="dock-btn active" data-tab="explore" aria-label="Dashboard & Explore">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
-                <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
-                <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
-                <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
-              </svg>
-            </button>
-            <span class="ui-tip side">Dashboard</span>
+    <div class="app-stage">
+      <div class="glass-shell">
+        <!-- Quiet Top Utility Chrome -->
+        <header class="shell-header">
+          <div class="header-left">
+            <a href="./" class="brand-lockup" aria-label="Bhagavad Gita Home">
+              <span class="brand-glyph" aria-hidden="true">
+                <img src="./icon.svg" alt="" width="28" height="28" />
+              </span>
+              <span class="brand-name">Bhagavad Gita</span>
+            </a>
           </div>
 
-          <div class="ui-tip-wrap dock-tip">
-            <button type="button" class="dock-btn" data-tab="reader" aria-label="Scripture Reader">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
-                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />
-              </svg>
-            </button>
-            <span class="ui-tip side">Reader</span>
-          </div>
-
-          <div class="ui-tip-wrap dock-tip">
-            <button type="button" class="dock-btn" data-tab="search" aria-label="Search Library">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <div class="header-right">
+            <button type="button" class="kbd-search-btn" id="btn-header-search" aria-label="Search scriptures">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
               </svg>
+              <span class="kbd-placeholder">Search</span>
+              <kbd class="keycap">/</kbd>
             </button>
-            <span class="ui-tip side">Search</span>
-          </div>
 
-          <div class="ui-tip-wrap dock-tip">
-            <button type="button" class="dock-btn" data-tab="saved" aria-label="Saved & Settings">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-              </svg>
-            </button>
-            <span class="ui-tip side">Saved &amp; Prefs</span>
-          </div>
-        </nav>
+            <div class="scale-control" role="group" aria-label="Reading text size">
+              <button type="button" class="scale-btn" data-set-scale="sm" title="Compact text">A-</button>
+              <button type="button" class="scale-btn active" data-set-scale="md" title="Standard text">A</button>
+              <button type="button" class="scale-btn" data-set-scale="lg" title="Large text">A+</button>
+            </div>
 
-        <div class="dock-bottom">
-          <div class="ui-tip-wrap dock-tip">
             <button
               type="button"
-              class="dock-btn"
-              id="btn-random-dock"
-              aria-label="Random Gita Slok"
+              class="icon-circle-btn"
+              id="btn-random-top"
+              title="Random verse"
+              aria-label="Open random Bhagavad Gita verse"
             >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="4" />
-                <circle cx="8.5" cy="8.5" r="1" fill="currentColor" />
-                <circle cx="15.5" cy="8.5" r="1" fill="currentColor" />
-                <circle cx="12" cy="12" r="1" fill="currentColor" />
-                <circle cx="8.5" cy="15.5" r="1" fill="currentColor" />
-                <circle cx="15.5" cy="15.5" r="1" fill="currentColor" />
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16 3h5v5" />
+                <path d="M4 20 21 3" />
+                <path d="M21 16v5h-5" />
+                <path d="m15 15 6 6" />
+                <path d="m4 4 5 5" />
               </svg>
             </button>
-            <span class="ui-tip side">Random Slok</span>
-          </div>
 
-          <div class="ui-tip-wrap dock-tip">
-            <button
-              type="button"
-              class="dock-btn"
-              data-open-url="https://t.me/Ashlynn_Repository"
-              aria-label="Creator: Ashlynn Repository"
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-            </button>
-            <span class="ui-tip side">Ashlynn Repository</span>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Main Spatial Smoked Glass Window Frame -->
-      <div class="glass-frame">
-        <!-- Frosted Top Window Bar -->
-        <header class="topbar">
-          <div class="topbar-brand">
-            <span class="brand-mark-sm" aria-hidden="true">
-              <img src="./icon.svg" alt="" width="34" height="34" />
-            </span>
-            <div class="topbar-meta">
-              <h1 class="topbar-title" id="topbar-title">Bhagavad Gita</h1>
-              <span class="topbar-sub">Vedic Scriptures · 701 Sloks · 108 Upanishads · 4 Vedas</span>
-            </div>
-          </div>
-
-          <div class="topbar-center web-only-inline">
-            <div class="ui-status-pill compact-pill" id="sync-badge">
-              <span class="pulse-dot"></span>
-              <span id="sync-badge-text">Live Vedic Scriptures API</span>
-            </div>
-          </div>
-
-          <div class="topbar-actions">
-            <div class="scale-switch" role="group" aria-label="Text size">
-              <button type="button" class="scale-btn" data-set-scale="sm" title="Smaller text">A-</button>
-              <button type="button" class="scale-btn active" data-set-scale="md" title="Default text">A</button>
-              <button type="button" class="scale-btn" data-set-scale="lg" title="Larger text">A+</button>
-            </div>
-            <div class="ui-tip-wrap">
-              <button
-                type="button"
-                class="icon-btn"
-                id="btn-random-top"
-                aria-label="Random Gita Slok"
-              >
-                🎲
-              </button>
-              <span class="ui-tip">Random Slok</span>
-            </div>
-            <!-- Uiverse-inspired Tactile Sun/Moon Switch -->
-            <label class="ui-theme-switch" title="Toggle Light / Dark Glass Theme">
-              <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle Light Theme" />
-              <span class="ui-theme-slider">
-                <svg class="sun-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-                  <path
-                    d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                  />
+            <label class="theme-switch" title="Switch light or dark theme">
+              <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle light theme" />
+              <span class="theme-track">
+                <svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
                 </svg>
-                <svg class="moon-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                  <path
-                    d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"
-                    fill="currentColor"
-                  />
+                <svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z" />
                 </svg>
               </span>
             </label>
+
+            <button
+              type="button"
+              class="avatar-pill-btn web-only-inline"
+              data-open-url="https://t.me/ARBhagavadGitaBot"
+              title="Open @ARBhagavadGitaBot"
+            >
+              <img src="./bot-avatar.jpg" alt="Bhagavad Gita Bot" width="28" height="28" />
+            </button>
           </div>
         </header>
 
-        <main class="content" id="app-content" tabindex="-1">
-          <!-- Explore: Spatial Glassmorphism Dashboard (2-column desktop, fluid stack mobile) -->
-          <section class="view active" id="view-explore" aria-labelledby="dash-title">
-            <div class="dashboard-grid">
-              <!-- LEFT MAIN COLUMN -->
-              <div class="dash-main">
-                <!-- Headline + 3 Frosted Metric Pills (inspired by reference dashboard header) -->
-                <div class="dash-head-block">
-                  <div class="dash-title-row">
-                    <div>
-                      <h2 id="dash-title" class="dash-heading">Bhagavad Gita</h2>
-                      <p class="dash-sub">Sanatana Sanskrit Scriptures · Interactive Glass Reader</p>
-                    </div>
-                    <button type="button" class="pill-select-btn" id="btn-hero-open-reader">
-                      <span>Open Reader</span>
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                  </div>
+        <!-- Centered Segmented Glass Nav Rail (Reference Image 2 Pattern) -->
+        <nav class="subnav-rail" aria-label="Primary navigation">
+          <div class="subnav-list" id="desktop-nav">
+            <button type="button" class="subnav-item active" data-tab="explore">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span>Overview</span>
+            </button>
 
-                  <!-- 3 Horizontal Smoked Glass Metric Pills -->
-                  <div class="metric-strip">
-                    <button type="button" class="metric-pill glass-tile" data-jump-col="bhagavad-gita|1/1">
-                      <span class="metric-badge">🕉</span>
-                      <div>
-                        <small>Bhagavad Gita</small>
-                        <strong>701 Verses</strong>
-                      </div>
-                    </button>
-                    <button type="button" class="metric-pill glass-tile" data-jump-col="upanishads|isha/1">
-                      <span class="metric-badge">🪷</span>
-                      <div>
-                        <small>Upanishads</small>
-                        <strong>108 Works</strong>
-                      </div>
-                    </button>
-                    <button type="button" class="metric-pill glass-tile" data-jump-col="rigveda|1/1/1">
-                      <span class="metric-badge">🔥</span>
-                      <div>
-                        <small>Four Vedas</small>
-                        <strong>20,335 Mantras</strong>
-                      </div>
-                    </button>
-                  </div>
+            <button type="button" class="subnav-item" data-tab="reader">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
+                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />
+              </svg>
+              <span>Reader</span>
+            </button>
+
+            <!-- Dropdown Glass Menu for Six Scripture Collections -->
+            <div class="nav-dropdown-wrap" id="scriptures-menu-wrap">
+              <button
+                type="button"
+                class="subnav-item"
+                id="btn-scriptures-menu"
+                aria-expanded="false"
+                aria-haspopup="true"
+              >
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+                <span>Scriptures</span>
+                <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="glass-popover" id="scriptures-popover" hidden>
+                <div class="popover-label">Six Collections</div>
+                <button type="button" class="popover-item" data-jump-col="bhagavad-gita|2/47">
+                  <span>Bhagavad Gita</span>
+                  <span class="mono-meta">701</span>
+                </button>
+                <button type="button" class="popover-item" data-jump-col="upanishads|isha/1">
+                  <span>Upanishads</span>
+                  <span class="mono-meta">108</span>
+                </button>
+                <button type="button" class="popover-item" data-jump-col="rigveda|1/1/1">
+                  <span>Rigveda</span>
+                  <span class="mono-meta">10,552</span>
+                </button>
+                <button type="button" class="popover-item" data-jump-col="yajurveda|1/1">
+                  <span>Yajurveda</span>
+                  <span class="mono-meta">1,975</span>
+                </button>
+                <button type="button" class="popover-item" data-jump-col="samaveda|1">
+                  <span>Samaveda</span>
+                  <span class="mono-meta">1,875</span>
+                </button>
+                <button type="button" class="popover-item" data-jump-col="atharvaveda|1/1/1">
+                  <span>Atharvaveda</span>
+                  <span class="mono-meta">5,933</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="subnav-item" data-tab="search">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span>Search</span>
+            </button>
+
+            <button type="button" class="subnav-item" data-tab="saved">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+              </svg>
+              <span>Saved</span>
+            </button>
+          </div>
+
+          <div class="subnav-right web-only-inline">
+            <span class="sync-label" id="sync-badge-text">Live API</span>
+          </div>
+        </nav>
+
+        <main class="shell-body" id="app-content" tabindex="-1">
+          <!-- ==================== OVERVIEW VIEW ==================== -->
+          <section class="view active" id="view-explore" aria-labelledby="hero-headline">
+            <!-- Quiet Editorial Hero + Action Pair -->
+            <div class="hero-band">
+              <div class="hero-copy">
+                <h1 id="hero-headline" class="hero-title">
+                  Bhagavad Gita and the Open Vedic Library
+                </h1>
+                <p class="hero-lead">
+                  Read all 701 verses with 22 classical and modern commentators, 108 Upanishads in
+                  Muktika order, and the Four Vedas in one calm reader.
+                </p>
+                <div class="hero-cta-pair">
+                  <button type="button" class="btn-primary-solid" id="btn-hero-open-reader">
+                    <span>Open Reader</span>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary-glass web-only-inline"
+                    data-open-url="https://t.me/ARBhagavadGitaBot"
+                  >
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m22 2-7 20-4-9-9-4Z" />
+                      <path d="M22 2 11 13" />
+                    </svg>
+                    <span>Telegram Bot</span>
+                  </button>
                 </div>
+              </div>
 
-                <!-- Uiverse-inspired Illuminated Search Capsule -->
-                <div class="ui-search-shell">
-                  <div class="ui-search-glow" aria-hidden="true"></div>
-                  <form id="quick-jump-form" class="ui-search-form">
-                    <label class="sr-only" for="quick-jump-input">
-                      Jump to verse or search library
-                    </label>
-                    <span class="ui-search-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="19" height="19">
-                        <path
-                          fill="currentColor"
-                          d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
-                        />
+              <!-- Direct Search & Reference Input -->
+              <div class="hero-jump-box glass-surface spotlight-surface">
+                <form id="quick-jump-form" class="clean-search-form">
+                  <label class="sr-only" for="quick-jump-input">
+                    Reference or keyword search
+                  </label>
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    id="quick-jump-input"
+                    type="text"
+                    placeholder="2.47, isha 1, rigveda 1.1.1, karma"
+                    autocomplete="off"
+                  />
+                  <button type="submit" class="btn-inline-submit">Go</button>
+                </form>
+                <div class="quick-ref-examples">
+                  <button type="button" class="ref-keycap" data-jump-col="bhagavad-gita|2/47">2.47</button>
+                  <button type="button" class="ref-keycap" data-jump-col="bhagavad-gita|18/66">18.66</button>
+                  <button type="button" class="ref-keycap" data-jump-col="upanishads|isha/1">isha 1</button>
+                  <button type="button" class="ref-keycap" data-jump-col="rigveda|1/1/1">rv 1.1.1</button>
+                  <button type="button" class="ref-keycap" data-jump-col="yajurveda|40/1">yv 40.1</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Card Balanced Metric KPI Strip (Reference Image 2 Pattern) -->
+            <div class="kpi-grid">
+              <button type="button" class="kpi-card glass-surface spotlight-surface" data-jump-col="bhagavad-gita|1/1">
+                <div class="kpi-top">
+                  <div class="kpi-title-group">
+                    <span class="kpi-icon-box" aria-hidden="true">
+                      <svg class="ic" viewBox="0 0 24 24">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
                       </svg>
                     </span>
-                    <input
-                      id="quick-jump-input"
-                      type="text"
-                      placeholder="Jump or search: 2.47, isha 1, rigveda 1.1.1, karma…"
-                      autocomplete="off"
-                    />
-                    <button type="submit" class="ui-shine-btn compact">Explore →</button>
-                  </form>
+                    <span class="kpi-label">Bhagavad Gita</span>
+                  </div>
+                  <span class="kpi-arrow" aria-hidden="true">
+                    <svg class="ic sm" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </span>
+                </div>
+                <div class="kpi-figure">701</div>
+                <div class="kpi-split">
+                  <div>
+                    <small>Chapters</small>
+                    <span>18</span>
+                  </div>
+                  <div>
+                    <small>Colophons</small>
+                    <span>18</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card glass-surface spotlight-surface" data-jump-col="upanishads|isha/1">
+                <div class="kpi-top">
+                  <div class="kpi-title-group">
+                    <span class="kpi-icon-box" aria-hidden="true">
+                      <svg class="ic" viewBox="0 0 24 24">
+                        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+                        <path d="m2 17 10 5 10-5" />
+                        <path d="m2 12 10 5 10-5" />
+                      </svg>
+                    </span>
+                    <span class="kpi-label">Upanishads</span>
+                  </div>
+                  <span class="kpi-arrow" aria-hidden="true">
+                    <svg class="ic sm" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </span>
+                </div>
+                <div class="kpi-figure">108</div>
+                <div class="kpi-split">
+                  <div>
+                    <small>Principal</small>
+                    <span>12</span>
+                  </div>
+                  <div>
+                    <small>Records</small>
+                    <span>8,328</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card glass-surface spotlight-surface" id="kpi-acharyas-card">
+                <div class="kpi-top">
+                  <div class="kpi-title-group">
+                    <span class="kpi-icon-box" aria-hidden="true">
+                      <svg class="ic" viewBox="0 0 24 24">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </span>
+                    <span class="kpi-label">Commentators</span>
+                  </div>
+                  <span class="kpi-arrow" aria-hidden="true">
+                    <svg class="ic sm" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </span>
+                </div>
+                <div class="kpi-figure">22</div>
+                <div class="kpi-split">
+                  <div>
+                    <small>Languages</small>
+                    <span>SA · HI · EN</span>
+                  </div>
+                  <div>
+                    <small>Default</small>
+                    <span>Sivananda</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card glass-surface spotlight-surface" data-jump-col="rigveda|1/1/1">
+                <div class="kpi-top">
+                  <div class="kpi-title-group">
+                    <span class="kpi-icon-box" aria-hidden="true">
+                      <svg class="ic" viewBox="0 0 24 24">
+                        <path d="M12 3v18M3 12h18" />
+                        <circle cx="12" cy="12" r="8" />
+                      </svg>
+                    </span>
+                    <span class="kpi-label">Four Vedas</span>
+                  </div>
+                  <span class="kpi-arrow" aria-hidden="true">
+                    <svg class="ic sm" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </span>
+                </div>
+                <div class="kpi-figure">20,335</div>
+                <div class="kpi-split">
+                  <div>
+                    <small>Rigveda</small>
+                    <span>10,552</span>
+                  </div>
+                  <div>
+                    <small>Yajur · Sama · Atharva</small>
+                    <span>9,783</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Primary Asymmetric Split: Chapter Density Chart + Essential Verses List (Image 2 Pattern) -->
+            <div class="analytics-split">
+              <!-- Left Panel: Chapter Verse Distribution Chart + Live Daily Verse Moment -->
+              <div class="panel-wide glass-surface spotlight-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2>Bhagavad Gita Chapter Structure</h2>
+                    <p class="panel-sub" id="chart-hover-meta">Click any chapter on the curve to read its verses</p>
+                  </div>
+                  <div class="segment-tabs" role="tablist" aria-label="View mode">
+                    <button type="button" class="seg-tab active" id="tab-chart-curve" role="tab" aria-selected="true">Curve</button>
+                    <button type="button" class="seg-tab" id="tab-chart-daily" role="tab" aria-selected="false">Daily Slok</button>
+                  </div>
                 </div>
 
-                <!-- Main Spotlight Glass Card (Inspired by central Statistic Wave panel) -->
-                <div class="glass-card spotlight-card ui-bento-card">
-                  <svg class="wave-bg" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
-                    <path
-                      d="M0,128 C110,60 210,152 330,84 C430,28 520,104 600,66"
-                      fill="none"
-                      stroke="#D9A870"
-                      stroke-width="2.5"
-                      stroke-opacity="0.34"
-                    />
-                    <path
-                      d="M0,145 C120,125 220,42 350,96 C460,140 530,52 600,44"
-                      fill="none"
-                      stroke="#FFF6E8"
-                      stroke-width="1.8"
-                      stroke-dasharray="5 6"
-                      stroke-opacity="0.22"
-                    />
-                  </svg>
+                <!-- Smooth SVG Chapter Density Chart (Actual 18-chapter verse counts: 47..78) -->
+                <div class="chart-stage" id="chart-panel">
+                  <svg
+                    id="gita-density-svg"
+                    class="density-chart"
+                    viewBox="0 0 640 210"
+                    role="img"
+                    aria-label="Bhagavad Gita verses per chapter across chapters 1 to 18"
+                  ></svg>
+                </div>
 
-                  <div class="spotlight-top">
-                    <div>
-                      <span class="creator-eyebrow">☀️ Live Scripture Spotlight</span>
-                      <h3 class="spotlight-heading">Daily Verse &amp; Reference Preview</h3>
-                    </div>
-                    <span class="hero-ref-badge" id="daily-ref-badge">BG 2.47</span>
+                <!-- Daily Verse Preview Box (Smoothly framed sacred moment) -->
+                <div class="verse-moment" id="playground-preview">
+                  <div class="moment-bar">
+                    <span class="moment-label">Daily Slok</span>
+                    <span class="mono-pill" id="daily-ref-badge">BG 2.47</span>
                   </div>
-
                   <div class="chip-row scroll-chips" id="playground-chips">
-                    <button type="button" class="chip active" data-play="daily">Daily Slok</button>
-                    <button type="button" class="chip" data-play="bhagavad-gita|2/47">BG 2.47</button>
-                    <button type="button" class="chip" data-play="bhagavad-gita|18/66">BG 18.66</button>
-                    <button type="button" class="chip" data-play="upanishads|isha/1">Isha #1</button>
+                    <button type="button" class="chip active" data-play="daily">Daily</button>
+                    <button type="button" class="chip" data-play="bhagavad-gita|2/47">Gita 2.47</button>
+                    <button type="button" class="chip" data-play="bhagavad-gita|18/66">Gita 18.66</button>
+                    <button type="button" class="chip" data-play="upanishads|isha/1">Isha 1</button>
                     <button type="button" class="chip" data-play="rigveda|1/1/1">Rigveda 1.1.1</button>
                     <button type="button" class="chip" data-play="yajurveda|40/1">Yajurveda 40.1</button>
-                    <button type="button" class="chip" data-play="samaveda|651">Samaveda #651</button>
+                    <button type="button" class="chip" data-play="samaveda|651">Samaveda 651</button>
                   </div>
-
-                  <div class="spotlight-quote" id="playground-preview">
-                    <h4 id="explore-heading" class="hero-sanskrit" lang="sa">
+                  <div class="moment-quote">
+                    <p id="explore-heading" class="hero-sanskrit" lang="sa">
                       कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।
-                    </h4>
+                    </p>
                     <p class="hero-translation" id="daily-translation">
-                      Loading today's sacred verse from Bhagavad Gita…
+                      Loading verse from Bhagavad Gita
                     </p>
                   </div>
-
-                  <div class="hero-actions">
-                    <button type="button" class="ui-shine-btn" id="btn-read-daily">
-                      <span>📖 Read Full Verse</span>
+                  <div class="moment-actions">
+                    <button type="button" class="btn-primary-solid compact" id="btn-read-daily">
+                      <span>Read Full Verse</span>
                     </button>
-                    <button type="button" class="btn btn-soft" id="btn-random-hero">
-                      🎲 Random Slok
-                    </button>
-                    <button type="button" class="btn btn-ghost" id="btn-quick-search">
-                      🔍 Search Library
+                    <button type="button" class="btn-secondary-glass compact" id="btn-random-hero">
+                      <span>Random Verse</span>
                     </button>
                   </div>
                 </div>
+              </div>
 
-                <!-- Bottom Dual Analytics-Style Bento Pair (Collections Progress + Library Donut) -->
-                <div class="dual-widgets-row">
-                  <!-- Bottom Left: Reading & Scripture Collections Progress -->
-                  <div class="glass-card widget-card ui-bento-card">
-                    <div class="widget-head">
-                      <h3>Sacred Texts</h3>
-                      <span class="muted">6 Open Collections</span>
-                    </div>
-                    <div class="mini-bars-grid">
-                      <button type="button" class="mini-goal-tile" data-jump-col="bhagavad-gita|1/1">
-                        <strong class="goal-num">18 Ch</strong>
-                        <div class="goal-track"><span style="width: 78%"></span></div>
-                        <small>Bhagavad Gita</small>
-                      </button>
-                      <button type="button" class="mini-goal-tile" data-jump-col="upanishads|isha/1">
-                        <strong class="goal-num">108</strong>
-                        <div class="goal-track"><span style="width: 92%"></span></div>
-                        <small>Upanishads</small>
-                      </button>
-                    </div>
-                    <div class="widget-foot-link">
-                      <span class="muted">Select any collection below</span>
-                      <button type="button" class="circle-plus-btn" id="btn-open-all-cols" title="Browse Vedas">+</button>
-                    </div>
+              <!-- Right Panel: Essential Verses + Continue Reading -->
+              <div class="panel-list glass-surface spotlight-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2 id="rail-list-title">Essential Verses</h2>
+                    <p class="panel-sub" id="rail-list-sub">Select a passage to study</p>
                   </div>
-
-                  <!-- Bottom Right: Commentators & Traditions Donut Card -->
-                  <div class="glass-card widget-card ui-bento-card">
-                    <div class="widget-head">
-                      <h3>Commentators</h3>
-                      <span class="pill-badge-warm">22 Acharyas</span>
-                    </div>
-                    <div class="donut-row">
-                      <div class="donut-copy">
-                        <small class="muted">Translations &amp; Bhashyas</small>
-                        <strong class="donut-total">SA · HI · EN</strong>
-                        <div class="mini-progress-thin"><span style="width: 74%"></span></div>
-                      </div>
-                      <div class="donut-ring" aria-label="22 Commentators across 3 languages">
-                        <svg viewBox="0 0 68 68" width="68" height="68">
-                          <circle cx="34" cy="34" r="26" fill="none" stroke="rgba(244,217,182,0.14)" stroke-width="7" />
-                          <circle
-                            cx="34"
-                            cy="34"
-                            r="26"
-                            fill="none"
-                            stroke="#E28743"
-                            stroke-width="7"
-                            stroke-linecap="round"
-                            stroke-dasharray="122 164"
-                            transform="rotate(-90 34 34)"
-                          />
-                        </svg>
-                        <span>22</span>
-                      </div>
-                    </div>
+                  <div class="segment-tabs">
+                    <button type="button" class="seg-tab active" id="btn-list-essential">Notable</button>
+                    <button type="button" class="seg-tab" id="btn-list-recent">Recent</button>
                   </div>
                 </div>
 
-                <!-- Interactive Six Open Collections Grid -->
-                <div class="section-head">
-                  <h3>Explore Six Open Collections</h3>
-                  <span class="muted">Tap any scripture to read</span>
+                <div class="ranked-rows" id="essential-list">
+                  <button type="button" class="list-row" data-jump-col="bhagavad-gita|2/47">
+                    <span class="row-num">01</span>
+                    <div class="row-copy">
+                      <strong>Karma Yoga</strong>
+                      <small>Right to action alone</small>
+                    </div>
+                    <span class="row-ref">2.47</span>
+                    <span class="row-go" aria-hidden="true">→</span>
+                  </button>
+
+                  <button type="button" class="list-row" data-jump-col="bhagavad-gita|4/7">
+                    <span class="row-num">02</span>
+                    <div class="row-copy">
+                      <strong>Restoration of Dharma</strong>
+                      <small>Yada yada hi dharmasya</small>
+                    </div>
+                    <span class="row-ref">4.7</span>
+                    <span class="row-go" aria-hidden="true">→</span>
+                  </button>
+
+                  <button type="button" class="list-row" data-jump-col="bhagavad-gita|6/5">
+                    <span class="row-num">03</span>
+                    <div class="row-copy">
+                      <strong>Self Mastery</strong>
+                      <small>Elevate the self by the self</small>
+                    </div>
+                    <span class="row-ref">6.5</span>
+                    <span class="row-go" aria-hidden="true">→</span>
+                  </button>
+
+                  <button type="button" class="list-row" data-jump-col="bhagavad-gita|18/66">
+                    <span class="row-num">04</span>
+                    <div class="row-copy">
+                      <strong>Final Counsel</strong>
+                      <small>Sarva-dharman parityajya</small>
+                    </div>
+                    <span class="row-ref">18.66</span>
+                    <span class="row-go" aria-hidden="true">→</span>
+                  </button>
+
+                  <button type="button" class="list-row" data-jump-col="upanishads|isha/1">
+                    <span class="row-num">05</span>
+                    <div class="row-copy">
+                      <strong>Isha Upanishad</strong>
+                      <small>Shukla Yajurveda opening mantra</small>
+                    </div>
+                    <span class="row-ref">Isha 1</span>
+                    <span class="row-go" aria-hidden="true">→</span>
+                  </button>
+
+                  <button type="button" class="list-row" data-jump-col="rigveda|1/1/1">
+                    <span class="row-num">06</span>
+                    <div class="row-copy">
+                      <strong>Hymn to Agni</strong>
+                      <small>Mandala 1, Sukta 1</small>
+                    </div>
+                    <span class="row-ref">RV 1.1.1</span>
+                    <span class="row-go" aria-hidden="true">→</span>
+                  </button>
+                </div>
+
+                <div class="ranked-rows" id="history-chips" hidden></div>
+              </div>
+            </div>
+
+            <!-- Feature Spotlight Bento Row (Inspired by Reference Image 3) -->
+            <div class="spotlight-grid">
+              <!-- Card 1: Interactive Collections Selector Matrix -->
+              <div class="bento-box glass-surface spotlight-surface span-wide">
+                <div class="bento-head">
+                  <h3>Six Open Collections</h3>
+                  <p>Browse directly from canonical Sanskrit sources with live pagination</p>
                 </div>
                 <div class="collections-grid" id="collections-grid"></div>
               </div>
 
-              <!-- RIGHT SIDEBAR RAIL (Matching screenshot's Profile, Quick Actions, Gold Card & Recent Activity) -->
-              <aside class="dash-rail">
-                <!-- Bot Identity + 4 Quick Tiles + Vibrant Amber Gradient Verse Card -->
-                <div class="glass-card rail-profile-card ui-bento-card">
-                  <div class="rail-card-top">
-                    <button type="button" class="ghost-icon-sm" id="btn-rail-daily" title="Daily Slok">🔔</button>
-                    <span class="rail-tag">Telegram Bot API 10.5</span>
-                    <button type="button" class="ghost-icon-sm" data-tab="saved" title="Settings">⋯</button>
-                  </div>
-
-                  <div class="rail-avatar-wrap">
-                    <img
-                      src="./bot-avatar.jpg"
-                      alt="Bhagavad Gita Bot Avatar"
-                      class="rail-avatar-img"
-                      width="72"
-                      height="72"
-                    />
-                    <span class="rail-badge">Official Bot</span>
-                    <h3 class="rail-bot-title">@ARBhagavadGitaBot</h3>
-                  </div>
-
-                  <!-- 4 Circular/Squircle Frosted Action Buttons -->
-                  <div class="rail-action-tiles">
-                    <button type="button" class="tile-btn" data-jump-col="bhagavad-gita|2/47">
-                      <span class="tile-icon">📖</span>
-                      <small>Gita</small>
-                    </button>
-                    <button type="button" class="tile-btn" data-jump-col="upanishads|isha/1">
-                      <span class="tile-icon">🪷</span>
-                      <small>Upanishad</small>
-                    </button>
-                    <button type="button" class="tile-btn" data-jump-col="rigveda|1/1/1">
-                      <span class="tile-icon">🔥</span>
-                      <small>Vedas</small>
-                    </button>
-                    <button type="button" class="tile-btn" id="btn-rail-random">
-                      <span class="tile-icon">🎲</span>
-                      <small>Random</small>
-                    </button>
-                  </div>
-
-                  <!-- Vibrant Golden-Ochre Radiant Signature Verse Card -->
-                  <button
-                    type="button"
-                    class="signature-verse-card"
-                    data-jump-col="bhagavad-gita|2/47"
-                  >
-                    <div class="sig-top">
-                      <span>KARMA YOGA</span>
-                      <strong>GITA 2.47</strong>
-                    </div>
-                    <p class="sig-sanskrit" lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन</p>
-                    <div class="sig-bottom">
-                      <div>
-                        <small>Chapters · Verses</small>
-                        <span>18 · 701</span>
-                      </div>
-                      <span class="sig-cta">Study →</span>
-                    </div>
-                  </button>
+              <!-- Card 2: Commentators Constellation / Tradition Matrix -->
+              <div class="bento-box glass-surface spotlight-surface">
+                <div class="bento-head">
+                  <h3>Commentators and Acharyas</h3>
+                  <p>Compare translations and bhashyas on Bhagavad Gita verses</p>
                 </div>
-
-                <!-- Continue Reading / Commands Activity List -->
-                <div class="glass-card rail-activity-card ui-bento-card">
-                  <div class="rail-card-top" style="margin-bottom: 10px">
-                    <h3 style="margin: 0; font-size: 1rem">Continue &amp; Commands</h3>
-                    <span class="muted">Quick Access</span>
-                  </div>
-
-                  <div id="continue-section" hidden>
-                    <div class="history-list-compact" id="history-chips"></div>
-                  </div>
-
-                  <div class="cmd-list-rows" id="cmd-copy-grid">
-                    <button type="button" class="activity-row" data-copy-cmd="/gita 2 47">
-                      <span class="act-avatar">🕉</span>
-                      <div class="act-copy">
-                        <strong>/gita 2 47</strong>
-                        <small>Read Bhagavad Gita verse</small>
-                      </div>
-                      <span class="act-pill">Copy</span>
-                    </button>
-                    <button type="button" class="activity-row" data-copy-cmd="/upanishads isha 1">
-                      <span class="act-avatar">🪷</span>
-                      <div class="act-copy">
-                        <strong>/upanishads isha 1</strong>
-                        <small>108 Upanishads canon</small>
-                      </div>
-                      <span class="act-pill">Copy</span>
-                    </button>
-                    <button type="button" class="activity-row" data-copy-cmd="/search karma">
-                      <span class="act-avatar">🔍</span>
-                      <div class="act-copy">
-                        <strong>/search karma</strong>
-                        <small>Full-library SQLite search</small>
-                      </div>
-                      <span class="act-pill">Copy</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="see-all-bar web-only-flex"
-                    data-open-url="https://t.me/ARBhagavadGitaBot"
-                  >
-                    <span>Launch Bot on Telegram</span>
-                    <span class="arrow-circle">→</span>
-                  </button>
+                <div class="acharya-matrix" id="acharya-matrix">
+                  <button type="button" class="acharya-cell" data-author-open="siva">Swami Sivananda</button>
+                  <button type="button" class="acharya-cell" data-author-open="prabhu">Prabhupada</button>
+                  <button type="button" class="acharya-cell" data-author-open="sankar">Shankaracharya</button>
+                  <button type="button" class="acharya-cell" data-author-open="raman">Sri Ramanuja</button>
+                  <button type="button" class="acharya-cell" data-author-open="chinmay">Chinmayananda</button>
+                  <button type="button" class="acharya-cell" data-author-open="tej">Tejomayananda</button>
                 </div>
+              </div>
 
-                <!-- Creator Attribution Glass Card -->
-                <div class="glass-card creator-card ui-bento-card">
-                  <div class="creator-card-info">
-                    <span class="creator-eyebrow">✨ Creator</span>
-                    <h4>Ashlynn Repository</h4>
-                    <p>Powered by <strong>vedicscriptures.github.io</strong> &amp; Telegram Serverless.</p>
-                  </div>
-                  <div class="creator-card-btns">
-                    <button
-                      type="button"
-                      class="ui-shine-btn compact"
-                      data-open-url="https://t.me/Ashlynn_Repository"
-                    >
-                      <span>📢 @Ashlynn_Repository ↗</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-soft compact-btn"
-                      data-open-url="https://github.com/Itz-Ashlynn/BhagavadGitaBot"
-                    >
-                      💻 GitHub
-                    </button>
-                  </div>
+              <!-- Card 3: Telegram Commands Quick Copy -->
+              <div class="bento-box glass-surface spotlight-surface">
+                <div class="bento-head">
+                  <h3>Telegram Bot Commands</h3>
+                  <p>Tap any command to copy for private or group chats</p>
                 </div>
-              </aside>
+                <div class="cmd-grid" id="cmd-copy-grid">
+                  <button type="button" class="cmd-chip" data-copy-cmd="/start">/start</button>
+                  <button type="button" class="cmd-chip" data-copy-cmd="/gita 2 47">/gita 2 47</button>
+                  <button type="button" class="cmd-chip" data-copy-cmd="/upanishads isha 1">/upanishads isha 1</button>
+                  <button type="button" class="cmd-chip" data-copy-cmd="/vedas">/vedas</button>
+                  <button type="button" class="cmd-chip" data-copy-cmd="/search karma">/search karma</button>
+                  <button type="button" class="cmd-chip" data-copy-cmd="/daily">/daily</button>
+                </div>
+              </div>
+
+              <!-- Card 4: High-Contrast Frost CTA & Creator Block (Reference Image 3 Anchor Card) -->
+              <div class="bento-box frost-cta-card">
+                <div class="frost-cta-copy">
+                  <h3>Open in Telegram</h3>
+                  <p>Daily Gita Slok scheduler, inline search across chats, and cloud bookmarks.</p>
+                </div>
+                <button
+                  type="button"
+                  class="frost-pill-btn"
+                  data-open-url="https://t.me/ARBhagavadGitaBot"
+                >
+                  <span>@ARBhagavadGitaBot</span>
+                  <span class="frost-arrow-circle" aria-hidden="true">↗</span>
+                </button>
+              </div>
             </div>
+
+            <!-- Quiet Footer Attribution -->
+            <footer class="shell-footer">
+              <div class="footer-left">
+                <span>Bhagavad Gita</span>
+                <span class="dot-sep" aria-hidden="true">·</span>
+                <a href="https://t.me/Ashlynn_Repository" data-open-url="https://t.me/Ashlynn_Repository">
+                  Creator: Ashlynn Repository
+                </a>
+              </div>
+              <div class="footer-right">
+                <a href="https://vedicscriptures.github.io/" data-open-url="https://vedicscriptures.github.io/">
+                  Vedic Scriptures API
+                </a>
+                <span class="dot-sep" aria-hidden="true">·</span>
+                <a href="https://github.com/Itz-Ashlynn/BhagavadGitaBot" data-open-url="https://github.com/Itz-Ashlynn/BhagavadGitaBot">
+                  GitHub Source
+                </a>
+              </div>
+            </footer>
           </section>
 
-          <!-- Reader View -->
+          <!-- ==================== READER VIEW ==================== -->
           <section class="view" id="view-reader" aria-label="Scripture Reader">
-            <div class="reader-toolbar glass-card ui-bento-card">
+            <div class="reader-toolbar glass-surface">
               <div class="reader-crumbs" id="reader-crumbs">
                 <select id="reader-col-select" aria-label="Collection">
-                  <option value="bhagavad-gita">🕉 Bhagavad Gita</option>
-                  <option value="upanishads">🪷 Upanishads (108)</option>
-                  <option value="rigveda">🔥 Rigveda</option>
-                  <option value="yajurveda">🪔 Yajurveda</option>
-                  <option value="samaveda">🎶 Samaveda</option>
-                  <option value="atharvaveda">🌿 Atharvaveda</option>
+                  <option value="bhagavad-gita">Bhagavad Gita</option>
+                  <option value="upanishads">Upanishads (108)</option>
+                  <option value="rigveda">Rigveda</option>
+                  <option value="yajurveda">Yajurveda</option>
+                  <option value="samaveda">Samaveda</option>
+                  <option value="atharvaveda">Atharvaveda</option>
                 </select>
                 <div class="picker-slot" id="picker-slot"></div>
               </div>
               <div class="reader-step-bar">
-                <button type="button" class="btn btn-soft step-btn" id="btn-prev-verse">
-                  ← Prev
+                <button type="button" class="btn-secondary-glass compact" id="btn-prev-verse">
+                  Prev
                 </button>
                 <button type="button" class="chip drawer-trigger" id="btn-toggle-drawer" title="Browse Chapters or Works">
-                  <span>📚</span>
+                  <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                  </svg>
                   <span class="step-label" id="step-label">2.47</span>
-                  <span class="drawer-caret" aria-hidden="true">▾</span>
+                  <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </button>
-                <button type="button" class="btn btn-soft step-btn" id="btn-next-verse">
-                  Next →
+                <button type="button" class="btn-secondary-glass compact" id="btn-next-verse">
+                  Next
                 </button>
               </div>
               <div class="reader-comfort-row">
-                <span class="muted">Reading Size</span>
-                <div class="scale-switch" role="group" aria-label="Reader text size">
+                <span class="panel-sub">Reading size</span>
+                <div class="scale-control" role="group" aria-label="Reader text size">
                   <button type="button" class="scale-btn" data-set-scale="sm">A-</button>
                   <button type="button" class="scale-btn active" data-set-scale="md">A</button>
                   <button type="button" class="scale-btn" data-set-scale="lg">A+</button>
@@ -562,9 +635,9 @@
               </div>
             </div>
 
-            <div id="browser-drawer" class="browser-drawer glass-card"></div>
+            <div id="browser-drawer" class="browser-drawer glass-surface"></div>
 
-            <article class="verse-stage glass-card" id="verse-stage">
+            <article class="verse-stage glass-surface" id="verse-stage">
               <div class="loading-stage">
                 <div class="ui-loader" aria-hidden="true"></div>
                 <div class="skeleton-loader" style="width:100%">
@@ -576,29 +649,22 @@
             </article>
           </section>
 
-          <!-- Search View -->
+          <!-- ==================== SEARCH VIEW ==================== -->
           <section class="view" id="view-search" aria-label="Search Scriptures">
-            <div class="search-panel glass-card ui-bento-card">
-              <div class="ui-search-shell flat">
-                <div class="ui-search-glow" aria-hidden="true"></div>
-                <form id="search-form" class="ui-search-form">
-                  <span class="ui-search-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="19" height="19">
-                      <path
-                        fill="currentColor"
-                        d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
-                      />
-                    </svg>
-                  </span>
-                  <input
-                    id="search-input"
-                    type="search"
-                    placeholder="Search karma, dharma, soul, 2.47, isha 1, agni…"
-                    autocomplete="off"
-                  />
-                  <button type="submit" class="ui-shine-btn compact">Search</button>
-                </form>
-              </div>
+            <div class="search-panel glass-surface">
+              <form id="search-form" class="clean-search-form full">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  id="search-input"
+                  type="search"
+                  placeholder="Search karma, 2.47, isha 1, agni"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-primary-solid compact">Search</button>
+              </form>
               <div class="chip-row scroll-chips" id="search-scopes">
                 <button type="button" class="chip active" data-scope="all">All</button>
                 <button type="button" class="chip" data-scope="bhagavad-gita">Gita</button>
@@ -609,7 +675,7 @@
                 <button type="button" class="chip" data-scope="atharvaveda">Atharvaveda</button>
               </div>
               <div class="chip-row suggestions">
-                <span class="muted">Popular:</span>
+                <span class="panel-sub">Try</span>
                 <button type="button" class="chip suggestion" data-q="2.47">2.47</button>
                 <button type="button" class="chip suggestion" data-q="karma">karma</button>
                 <button type="button" class="chip suggestion" data-q="isha 1">isha 1</button>
@@ -621,98 +687,101 @@
             <div class="results-list" id="search-results"></div>
           </section>
 
-          <!-- Saved & Preferences View -->
+          <!-- ==================== SAVED VIEW ==================== -->
           <section class="view" id="view-saved" aria-label="Bookmarks and Preferences">
-            <div class="prefs-card glass-card ui-bento-card">
-              <div class="section-head" style="margin:0">
-                <h3>⚙️ Reader &amp; Daily Preferences</h3>
-                <span class="muted" id="prefs-status"></span>
+            <div class="prefs-card glass-surface">
+              <div class="panel-header">
+                <div>
+                  <h2>Preferences</h2>
+                  <p class="panel-sub" id="prefs-status">Reader and daily settings</p>
+                </div>
               </div>
               <div class="prefs-grid">
                 <label class="field">
-                  <span>Display Language</span>
+                  <span>Display language</span>
                   <select id="pref-lang">
-                    <option value="both">Both (English + Hindi)</option>
-                    <option value="en">English Only</option>
-                    <option value="hi">Hindi Only</option>
+                    <option value="both">English and Hindi</option>
+                    <option value="en">English only</option>
+                    <option value="hi">Hindi only</option>
                   </select>
                 </label>
                 <label class="field">
-                  <span>Bhagavad Gita Commentator</span>
+                  <span>Bhagavad Gita commentator</span>
                   <select id="pref-author"></select>
                 </label>
                 <div class="field">
-                  <span>Daily Slok Reminder</span>
+                  <span>Daily Slok reminder</span>
                   <div class="toggle-field-box">
                     <label class="ui-toggle">
                       <input type="checkbox" id="pref-daily-check" aria-label="Enable Daily Slok Reminder" />
                       <span class="ui-toggle-track"></span>
                     </label>
-                    <span class="muted" id="pref-daily-label">Paused</span>
+                    <span class="panel-sub" id="pref-daily-label">Paused</span>
                   </div>
                 </div>
                 <label class="field">
-                  <span>Daily Delivery Hour (UTC)</span>
+                  <span>Daily delivery hour (UTC)</span>
                   <select id="pref-hour"></select>
                 </label>
               </div>
               <div class="prefs-actions">
-                <button type="button" class="ui-shine-btn" id="btn-save-prefs">
+                <button type="button" class="btn-primary-solid" id="btn-save-prefs">
                   <span>Save Preferences</span>
                 </button>
               </div>
             </div>
 
-            <div class="section-head">
-              <h3>🔖 Saved Bookmarks</h3>
-              <span class="muted" id="bookmarks-count">0 saved</span>
+            <div class="panel-header">
+              <h2>Saved Bookmarks</h2>
+              <span class="mono-meta" id="bookmarks-count">0 saved</span>
             </div>
             <div class="results-list" id="bookmarks-list"></div>
 
-            <div class="glass-card creator-banner ui-bento-card">
-              <div class="creator-banner-copy">
-                <span class="creator-eyebrow">🪷 Credits</span>
-                <h4>Creator: Ashlynn Repository</h4>
-                <p>Open Sanskrit wisdom from vedicscriptures.github.io · Telegram Serverless &amp; Web Portal.</p>
+            <footer class="shell-footer">
+              <div class="footer-left">
+                <a href="https://t.me/Ashlynn_Repository" data-open-url="https://t.me/Ashlynn_Repository">
+                  Creator: Ashlynn Repository
+                </a>
+                <span class="dot-sep" aria-hidden="true">·</span>
+                <a href="https://vedicscriptures.github.io/" data-open-url="https://vedicscriptures.github.io/">
+                  Vedic Scriptures API
+                </a>
               </div>
-              <div class="creator-banner-actions">
-                <button
-                  type="button"
-                  class="ui-shine-btn"
-                  data-open-url="https://t.me/Ashlynn_Repository"
-                >
-                  <span>📢 Channel ↗</span>
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-soft"
-                  data-open-url="https://vedicscriptures.github.io/"
-                >
-                  🌐 API Docs
-                </button>
-              </div>
-            </div>
+            </footer>
           </section>
         </main>
       </div>
     </div>
 
-    <!-- Mobile Floating Frosted Bottom Navigation Pill -->
-    <nav class="bottom-nav" id="mobile-nav" aria-label="Mobile Navigation">
-      <button type="button" class="bottom-btn active" data-tab="explore">
-        <span class="bottom-icon" aria-hidden="true">🪷</span>
-        <small>Explore</small>
+    <!-- Mobile Frosted Bottom Navigation Bar (< 768px) -->
+    <nav class="mobile-dock" id="mobile-nav" aria-label="Mobile navigation">
+      <button type="button" class="mobile-dock-btn active" data-tab="explore">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <small>Overview</small>
       </button>
-      <button type="button" class="bottom-btn" data-tab="reader">
-        <span class="bottom-icon" aria-hidden="true">📖</span>
+      <button type="button" class="mobile-dock-btn" data-tab="reader">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />
+        </svg>
         <small>Reader</small>
       </button>
-      <button type="button" class="bottom-btn" data-tab="search">
-        <span class="bottom-icon" aria-hidden="true">🔍</span>
+      <button type="button" class="mobile-dock-btn" data-tab="search">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
         <small>Search</small>
       </button>
-      <button type="button" class="bottom-btn" data-tab="saved">
-        <span class="bottom-icon" aria-hidden="true">🔖</span>
+      <button type="button" class="mobile-dock-btn" data-tab="saved">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
         <small>Saved</small>
       </button>
     </nav>

@@ -109,8 +109,8 @@ async function fetchJson(path) {
 }
 
 function applyThemeChrome(isLight) {
-  const bgHex = isLight ? '#FBF3E6' : '#15110E';
-  const headerHex = isLight ? '#FFF9F0' : '#241A13';
+  const bgHex = isLight ? '#f6f2ea' : '#0f0e0d';
+  const headerHex = isLight ? '#fdfaf5' : '#141210';
   document.documentElement.classList.toggle('theme-light', isLight);
   const toggleEl = $('theme-toggle-checkbox');
   if (toggleEl) toggleEl.checked = Boolean(isLight);
@@ -202,14 +202,11 @@ function switchTab(tabName) {
 function renderCollections() {
   $('collections-grid').innerHTML = state.collections
     .map(
-      (c, idx) => `
-      <button type="button" class="col-card" style="--idx:${idx}" data-open-col="${escapeHtml(c.id)}">
-        <div class="col-monogram">${c.emoji}</div>
-        <div>
-          <span class="col-sa" lang="sa">${escapeHtml(c.sa)}</span>
-          <h4>${escapeHtml(c.title)}</h4>
-          <p class="col-sub">${escapeHtml(c.subtitle)}</p>
-        </div>
+      (c) => `
+      <button type="button" class="col-card" data-open-col="${escapeHtml(c.id)}">
+        <span class="col-sa" lang="sa">${escapeHtml(c.sa)}</span>
+        <h4>${escapeHtml(c.title)}</h4>
+        <p class="col-sub">${escapeHtml(c.subtitle)}</p>
       </button>
     `
     )
@@ -235,26 +232,134 @@ function renderCollections() {
   });
 }
 
+function renderChapterDensityChart(highlightChapter = 2) {
+  const svg = $('gita-density-svg');
+  if (!svg) return;
+  const W = 640;
+  const H = 200;
+  const padL = 34;
+  const padR = 16;
+  const padT = 16;
+  const padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxVal = 80;
+
+  const pts = GITA_COUNTS.map((cnt, i) => {
+    const x = padL + (i / (GITA_COUNTS.length - 1)) * plotW;
+    const y = padT + (1 - cnt / maxVal) * plotH;
+    return { ch: i + 1, cnt, x, y };
+  });
+
+  // Smooth cubic curve path
+  let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const cx = ((p0.x + p1.x) / 2).toFixed(1);
+    linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(H - padB).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+
+  const gridLines = [20, 40, 60, 80]
+    .map((val) => {
+      const y = (padT + (1 - val / maxVal) * plotH).toFixed(1);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
+        <text x="${padL - 8}" y="${Number(y) + 3}" text-anchor="end" fill="currentColor" fill-opacity="0.45" font-family="JetBrains Mono, monospace" font-size="10">${val}</text>
+      `;
+    })
+    .join('');
+
+  const axisLabels = [1, 6, 12, 18]
+    .map((ch) => {
+      const p = pts[ch - 1];
+      return `<text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="currentColor" fill-opacity="0.55" font-family="JetBrains Mono, monospace" font-size="10">Ch ${ch}</text>`;
+    })
+    .join('');
+
+  const dots = pts
+    .map((p) => {
+      const active = p.ch === highlightChapter;
+      return `
+        <circle
+          class="chart-pt"
+          data-chart-ch="${p.ch}"
+          data-chart-cnt="${p.cnt}"
+          cx="${p.x.toFixed(1)}"
+          cy="${p.y.toFixed(1)}"
+          r="${active ? 5 : 3}"
+          fill="${active ? '#d9945a' : '#efe9de'}"
+          fill-opacity="${active ? 1 : 0.65}"
+          stroke="${active ? '#161412' : 'none'}"
+          stroke-width="1.5"
+        />
+      `;
+    })
+    .join('');
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="gitaAreaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d9945a" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#d9945a" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <path d="${areaPath}" fill="url(#gitaAreaGrad)" />
+    <path d="${linePath}" fill="none" stroke="#d9945a" stroke-width="2" stroke-linecap="round" />
+    ${axisLabels}
+    ${dots}
+  `;
+
+  const metaEl = $('chart-hover-meta');
+  svg.querySelectorAll('[data-chart-ch]').forEach((dot) => {
+    dot.addEventListener('mouseenter', () => {
+      if (metaEl) metaEl.textContent = `Chapter ${dot.dataset.chartCh} · ${dot.dataset.chartCnt} verses — click to read`;
+    });
+    dot.addEventListener('click', () => {
+      openPassage('bhagavad-gita', `${dot.dataset.chartCh}/1`);
+    });
+  });
+}
+
+function attachSpotlight() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let rafId = 0;
+  document.addEventListener('mousemove', (ev) => {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      const target = ev.target?.closest?.('.spotlight-surface');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) / rect.width) * 100;
+      const y = ((ev.clientY - rect.top) / rect.height) * 100;
+      target.style.setProperty('--mx', `${x.toFixed(1)}%`);
+      target.style.setProperty('--my', `${y.toFixed(1)}%`);
+    });
+  }, { passive: true });
+}
+
 function renderHistory() {
-  const sec = $('continue-section');
   const wrap = $('history-chips');
-  if (!sec || !wrap) return;
+  if (!wrap) return;
   if (!state.history?.length) {
-    sec.hidden = true;
+    wrap.innerHTML = `<div class="panel-sub" style="padding:12px">No recent verses yet. Open any chapter or verse to begin.</div>`;
     return;
   }
-  sec.hidden = false;
   wrap.innerHTML = state.history
-    .slice(0, 4)
+    .slice(0, 6)
     .map(
-      (h) => `
-      <button type="button" class="activity-row" data-hist-col="${escapeHtml(h.collection)}" data-hist-ref="${escapeHtml(h.refKey)}">
-        <span class="act-avatar">📖</span>
-        <div class="act-copy">
+      (h, idx) => `
+      <button type="button" class="list-row" data-hist-col="${escapeHtml(h.collection)}" data-hist-ref="${escapeHtml(h.refKey)}">
+        <span class="row-num">${String(idx + 1).padStart(2, '0')}</span>
+        <div class="row-copy">
           <strong>${escapeHtml(h.title)}</strong>
-          <small>${escapeHtml(h.collection)} · Recent reading</small>
+          <small>${escapeHtml(h.collection)}</small>
         </div>
-        <span class="act-pill">Open</span>
+        <span class="row-ref">${escapeHtml(String(h.refKey).replace(/\//g, '.'))}</span>
+        <span class="row-go" aria-hidden="true">→</span>
       </button>
     `
     )
@@ -268,20 +373,20 @@ function renderBookmarks() {
   const list = $('bookmarks-list');
   $('bookmarks-count').textContent = `${state.bookmarks.length} saved`;
   if (!state.bookmarks.length) {
-    list.innerHTML = `<div class="glass" style="padding:16px"><p class="muted" style="margin:0">No saved bookmarks yet. Tap 🔖 Save while reading any verse or mantra.</p></div>`;
+    list.innerHTML = `<div class="glass-surface" style="padding:16px"><p class="panel-sub" style="margin:0">No saved bookmarks yet. Select Save while reading any passage.</p></div>`;
     return;
   }
   list.innerHTML = state.bookmarks
     .map(
       (bm) => `
       <div class="result-item">
-        <button type="button" class="btn-ghost" style="flex:1;justify-content:flex-start;border:none;padding:0;text-align:left" data-bm-open="${escapeHtml(bm.collection)}" data-bm-ref="${escapeHtml(bm.refKey)}">
+        <button type="button" class="clean-row-open" style="flex:1;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0" data-bm-open="${escapeHtml(bm.collection)}" data-bm-ref="${escapeHtml(bm.refKey)}">
           <div>
             <h4>${escapeHtml(bm.title)}</h4>
             <p>${escapeHtml(bm.snippet || bm.refKey)}</p>
           </div>
         </button>
-        <button type="button" class="icon-btn" data-bm-del="${escapeHtml(bm.collection)}" data-bm-del-ref="${escapeHtml(bm.refKey)}" title="Remove bookmark">🗑</button>
+        <button type="button" class="icon-circle-btn" data-bm-del="${escapeHtml(bm.collection)}" data-bm-del-ref="${escapeHtml(bm.refKey)}" title="Remove bookmark" aria-label="Remove bookmark">×</button>
       </div>
     `
     )
@@ -363,8 +468,8 @@ async function openPassage(col, ref) {
     }
   } catch (err) {
     stage.innerHTML = `
-      <p class="muted">Could not load ${escapeHtml(col)} (${escapeHtml(ref)}). Please check your connection or try another passage.</p>
-      <div><button type="button" class="btn btn-soft" id="btn-retry-passage">↻ Retry</button></div>
+      <p class="panel-sub">Could not load ${escapeHtml(col)} (${escapeHtml(ref)}). Check your connection or choose another reference.</p>
+      <div><button type="button" class="btn-secondary-glass compact" id="btn-retry-passage">Retry</button></div>
     `;
     $('btn-retry-passage')?.addEventListener('click', () => openPassage(col, ref));
   }
@@ -525,7 +630,7 @@ function renderPassageCard(payload) {
   if (col === 'bhagavad-gita') {
     const { chapterMeta, slok } = d;
     title = `Bhagavad Gita ${slok.chapter}.${slok.verse}`;
-    badge = `🕉 ${title} · ${chapterMeta?.translation || ''}`;
+    badge = `${title} · ${chapterMeta?.translation || ''}`;
     sanskrit = slok.slok || '';
     iast = slok.iast || slok.transliteration || '';
     shareQ = `bg ${slok.chapter}.${slok.verse}`;
@@ -563,34 +668,34 @@ function renderPassageCard(payload) {
   } else if (col === 'upanishads') {
     const { meta, record } = d;
     title = `${meta.title} #${record.number}`;
-    badge = `🪷 ${title} · ${meta.veda || ''}`;
+    badge = `${title} · ${meta.veda || ''}`;
     sanskrit = record.text || '';
     iast = record.iast || '';
     shareQ = `${meta.id} ${record.number}`;
     if (meta.numbering_note) {
-      blocks.push({ label: 'Edition Note', text: meta.numbering_note });
+      blocks.push({ label: 'Edition note', text: meta.numbering_note });
     }
   } else {
     const m = d.mantra;
     title = `${col.toUpperCase()} ${payload.ref.replace(/\//g, '.')}`;
-    badge = `${state.collections.find((c) => c.id === col)?.emoji || '📜'} ${title}`;
+    badge = `${state.collections.find((c) => c.id === col)?.title || col} · ${payload.ref.replace(/\//g, '.')}`;
     sanskrit = m.text || '';
     iast = m.iast || '';
     shareQ = `${col} ${payload.ref.replace(/\//g, '.')}`;
     if (state.langPref !== 'en' && m.translations?.hi) {
-      blocks.push({ label: 'Hindi Translation', text: m.translations.hi });
+      blocks.push({ label: 'Hindi translation', text: m.translations.hi });
     }
     if (state.langPref !== 'hi' && m.translations?.en) {
-      blocks.push({ label: 'English Translation', text: m.translations.en });
+      blocks.push({ label: 'English translation', text: m.translations.en });
     }
-    if (m.source_note) blocks.push({ label: 'Editorial Note', text: m.source_note });
+    if (m.source_note) blocks.push({ label: 'Editorial note', text: m.source_note });
   }
 
   stage.innerHTML = `
     <div class="verse-header">
       <span class="verse-badge">${escapeHtml(badge)}</span>
       <button type="button" class="chip ${state.bookmarked ? 'active' : ''}" id="btn-bookmark-verse">
-        ${state.bookmarked ? '✅ Saved' : '🔖 Save'}
+        ${state.bookmarked ? 'Saved' : 'Save'}
       </button>
     </div>
     ${authorPills}
@@ -602,7 +707,7 @@ function renderPassageCard(payload) {
           ? `
       <details class="translation-card commentary-details" ${window.innerWidth >= 860 ? 'open' : ''}>
         <summary class="commentary-summary">
-          <span>📖 ${escapeHtml(b.label)}</span>
+          <span>${escapeHtml(b.label)}</span>
           <span aria-hidden="true">▾</span>
         </summary>
         <div class="commentary-body">
@@ -619,10 +724,10 @@ function renderPassageCard(payload) {
       )
       .join('')}
     <div class="verse-actions">
-      <button type="button" class="btn btn-soft" id="btn-copy-verse">📋 Copy Text</button>
-      <button type="button" class="btn btn-soft" id="btn-copy-link">🔗 Copy Link</button>
-      ${hasServerless ? `<button type="button" class="ui-shine-btn" id="btn-send-chat">💬 Send to Chat</button>` : ''}
-      ${tg?.switchInlineQuery ? `<button type="button" class="btn btn-soft" id="btn-share-inline">📤 Share Inline</button>` : ''}
+      <button type="button" class="btn-secondary-glass compact" id="btn-copy-verse">Copy text</button>
+      <button type="button" class="btn-secondary-glass compact" id="btn-copy-link">Copy link</button>
+      ${hasServerless ? `<button type="button" class="btn-primary-solid compact" id="btn-send-chat">Send to chat</button>` : ''}
+      ${tg?.switchInlineQuery ? `<button type="button" class="btn-secondary-glass compact" id="btn-share-inline">Share inline</button>` : ''}
     </div>
   `;
 
@@ -642,9 +747,9 @@ function renderPassageCard(payload) {
     const txt = `${title}\n${sanskrit}\n${blocks[0]?.text || iast}`;
     try {
       await navigator.clipboard.writeText(txt);
-      showToast('Copied to clipboard 📋');
+      showToast('Copied to clipboard');
     } catch {
-      showToast('Copy not permitted in this browser');
+      showToast('Copy unavailable in this browser');
     }
   });
 
@@ -654,7 +759,7 @@ function renderPassageCard(payload) {
     shareUrl.hash = '';
     try {
       await navigator.clipboard.writeText(shareUrl.toString());
-      showToast('Passage link copied 🔗');
+      showToast('Passage link copied');
     } catch {
       showToast('Could not copy link');
     }
@@ -663,7 +768,7 @@ function renderPassageCard(payload) {
   $('btn-send-chat')?.addEventListener('click', async () => {
     try {
       await callServerless('sendToChat', { collection: col, ref: payload.ref });
-      showToast('Sent to your Telegram chat ✅');
+      showToast('Sent to Telegram chat');
     } catch {
       showToast('Could not send to chat');
     }
@@ -697,7 +802,7 @@ async function toggleBookmarkAction(col, ref, title, snippet = '') {
     if (state.currentData && state.col === col && state.ref === ref) {
       renderPassageCard(state.currentData);
     }
-    showToast(saved ? 'Saved to browser bookmarks 🔖' : 'Removed from bookmarks');
+    showToast(saved ? 'Saved to browser bookmarks' : 'Removed from bookmarks');
     return;
   }
   try {
@@ -708,7 +813,7 @@ async function toggleBookmarkAction(col, ref, title, snippet = '') {
     if (state.currentData && state.col === col && state.ref === ref) {
       renderPassageCard(state.currentData);
     }
-    showToast(res.saved ? 'Saved to Bookmarks 🔖' : 'Removed from Bookmarks');
+    showToast(res.saved ? 'Saved to bookmarks' : 'Removed from bookmarks');
   } catch {
     showToast('Bookmark update failed');
   }
@@ -807,7 +912,7 @@ async function runSearch(query) {
   switchTab('search');
 
   const out = $('search-results');
-  out.innerHTML = `<div class="glass loading-stage" style="padding:20px"><div class="ui-loader" aria-hidden="true"></div></div>`;
+  out.innerHTML = `<div class="glass-surface loading-stage" style="padding:20px"><div class="ui-loader" aria-hidden="true"></div></div>`;
 
   try {
     let results = [];
@@ -850,7 +955,7 @@ async function runSearch(query) {
     }
 
     if (!results.length) {
-      out.innerHTML = `<div class="glass" style="padding:18px"><p class="muted" style="margin:0">No matches found for "${escapeHtml(q)}". Try <code>2.47</code>, <code>karma</code>, <code>isha 1</code>, or <code>peace</code>.</p></div>`;
+      out.innerHTML = `<div class="glass-surface" style="padding:18px"><p class="panel-sub" style="margin:0">No matches found for "${escapeHtml(q)}". Try 2.47, karma, isha 1, or peace.</p></div>`;
       return;
     }
 
@@ -979,9 +1084,10 @@ async function init() {
   document.body.dataset.env = hasServerless ? 'miniapp' : 'web';
   const syncText = $('sync-badge-text');
   if (syncText) {
-    syncText.textContent = hasServerless ? 'Telegram Serverless Cloud' : 'GitHub Pages · Live Vedic API';
+    syncText.textContent = hasServerless ? 'Telegram Serverless' : 'Live Vedic API';
   }
   setScale(localStorage.getItem('vs_scale') || 'md');
+  attachSpotlight();
 
   if (tg) {
     tg.ready();
@@ -997,6 +1103,55 @@ async function init() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
+  // Scriptures glass popover dropdown
+  const menuBtn = $('btn-scriptures-menu');
+  const popover = $('scriptures-popover');
+  const closePopover = () => {
+    if (!popover || popover.hidden) return;
+    popover.hidden = true;
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  };
+  menuBtn?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const nextOpen = Boolean(popover.hidden);
+    popover.hidden = !nextOpen;
+    menuBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+  });
+  document.addEventListener('click', (ev) => {
+    if (!ev.target?.closest?.('#scriptures-menu-wrap')) closePopover();
+  });
+
+  // Chart / Daily Slok segmented tabs
+  $('tab-chart-curve')?.addEventListener('click', () => {
+    $('tab-chart-curve')?.classList.add('active');
+    $('tab-chart-daily')?.classList.remove('active');
+    if ($('chart-panel')) $('chart-panel').hidden = false;
+  });
+  $('tab-chart-daily')?.addEventListener('click', () => {
+    $('tab-chart-daily')?.classList.add('active');
+    $('tab-chart-curve')?.classList.remove('active');
+    if ($('chart-panel')) $('chart-panel').hidden = true;
+  });
+
+  // Notable vs Recent list toggle
+  $('btn-list-essential')?.addEventListener('click', () => {
+    $('btn-list-essential')?.classList.add('active');
+    $('btn-list-recent')?.classList.remove('active');
+    if ($('essential-list')) $('essential-list').hidden = false;
+    if ($('history-chips')) $('history-chips').hidden = true;
+    if ($('rail-list-title')) $('rail-list-title').textContent = 'Essential Verses';
+    if ($('rail-list-sub')) $('rail-list-sub').textContent = 'Select a passage to study';
+  });
+  $('btn-list-recent')?.addEventListener('click', () => {
+    $('btn-list-recent')?.classList.add('active');
+    $('btn-list-essential')?.classList.remove('active');
+    if ($('essential-list')) $('essential-list').hidden = true;
+    if ($('history-chips')) $('history-chips').hidden = false;
+    if ($('rail-list-title')) $('rail-list-title').textContent = 'Recent Reading';
+    if ($('rail-list-sub')) $('rail-list-sub').textContent = 'Pick up where you left off';
+    renderHistory();
+  });
+
   document.querySelectorAll('[data-set-scale]').forEach((btn) => {
     btn.addEventListener('click', () => {
       haptic('light');
@@ -1005,7 +1160,10 @@ async function init() {
   });
 
   document.querySelectorAll('[data-open-url]').forEach((btn) => {
-    btn.addEventListener('click', () => openExternalUrl(btn.dataset.openUrl));
+    btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      openExternalUrl(btn.dataset.openUrl);
+    });
   });
 
   document.querySelectorAll('[data-copy-cmd]').forEach((btn) => {
@@ -1013,7 +1171,7 @@ async function init() {
       const cmd = btn.dataset.copyCmd;
       try {
         await navigator.clipboard.writeText(cmd);
-        showToast(`Copied ${cmd} 📋`);
+        showToast(`Copied ${cmd}`);
       } catch {
         showToast(cmd);
       }
@@ -1022,9 +1180,21 @@ async function init() {
 
   document.querySelectorAll('[data-jump-col]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      closePopover();
       const [col, ref] = btn.dataset.jumpCol.split('|');
       openPassage(col, ref || '1/1');
     });
+  });
+
+  document.querySelectorAll('[data-author-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.author = btn.dataset.authorOpen;
+      openPassage('bhagavad-gita', '2/47');
+    });
+  });
+
+  $('kpi-acharyas-card')?.addEventListener('click', () => {
+    openPassage('bhagavad-gita', '2/47');
   });
 
   $('theme-toggle-checkbox')?.addEventListener('change', (ev) => {
@@ -1037,11 +1207,12 @@ async function init() {
   $('pref-daily-check')?.addEventListener('change', (ev) => {
     const dailyLbl = $('pref-daily-label');
     if (dailyLbl) {
-      dailyLbl.textContent = ev.target.checked ? 'Active (Daily UTC)' : 'Paused';
+      dailyLbl.textContent = ev.target.checked ? 'Active' : 'Paused';
     }
   });
 
   let dailyRef = getWebDailyGitaRef();
+  renderChapterDensityChart(dailyRef.chapter);
 
   $('playground-chips')?.querySelectorAll('[data-play]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1057,27 +1228,26 @@ async function init() {
   });
 
   document.addEventListener('keydown', (ev) => {
-    if (state.tab !== 'reader') return;
+    if (ev.key === 'Escape') closePopover();
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (ev.key === '/' || ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k')) {
+      ev.preventDefault();
+      switchTab('search');
+      $('search-input')?.focus();
+      return;
+    }
+    if (state.tab !== 'reader') return;
     if (ev.key === 'ArrowLeft') stepCurrent(-1);
     else if (ev.key === 'ArrowRight') stepCurrent(1);
   });
 
+  $('btn-header-search')?.addEventListener('click', () => {
+    switchTab('search');
+    $('search-input')?.focus();
+  });
   $('btn-random-top')?.addEventListener('click', openRandomGita);
   $('btn-random-hero')?.addEventListener('click', openRandomGita);
-  $('btn-random-dock')?.addEventListener('click', openRandomGita);
-  $('btn-rail-random')?.addEventListener('click', openRandomGita);
-  $('btn-rail-daily')?.addEventListener('click', () => {
-    openPassage('bhagavad-gita', `${dailyRef.chapter}/${dailyRef.verse}`);
-  });
-  $('btn-open-all-cols')?.addEventListener('click', () => {
-    $('collections-grid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-  $('btn-quick-search')?.addEventListener('click', () => {
-    switchTab('search');
-    $('search-input').focus();
-  });
 
   $('btn-prev-verse').addEventListener('click', () => stepCurrent(-1));
   $('btn-next-verse').addEventListener('click', () => stepCurrent(1));
@@ -1147,8 +1317,8 @@ async function init() {
         dailySub: state.dailySub,
         dailyHourUtc: state.dailyHourUtc,
       });
-      $('prefs-status').textContent = 'Saved ✓';
-      showToast('Preferences saved to browser storage ✓');
+      $('prefs-status').textContent = 'Preferences saved locally';
+      showToast('Preferences saved');
       return;
     }
     try {
@@ -1158,8 +1328,8 @@ async function init() {
         dailySub: state.dailySub,
         dailyHourUtc: state.dailyHourUtc,
       });
-      $('prefs-status').textContent = 'Saved ✓';
-      showToast('Preferences saved to Telegram cloud ✅');
+      $('prefs-status').textContent = 'Synced to Telegram';
+      showToast('Preferences saved');
     } catch {
       showToast('Could not save preferences');
     }
@@ -1200,6 +1370,7 @@ async function init() {
       if (boot.daily?.slok) {
         dailyRef = { chapter: boot.daily.chapter, verse: boot.daily.verse };
         $('daily-ref-badge').textContent = `BG ${dailyRef.chapter}.${dailyRef.verse}`;
+        renderChapterDensityChart(dailyRef.chapter);
         const prev = $('playground-preview');
         if (prev) {
           prev.dataset.activeCol = 'bhagavad-gita';

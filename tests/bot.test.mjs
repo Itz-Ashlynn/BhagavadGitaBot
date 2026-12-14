@@ -235,12 +235,20 @@ test('runtime safety & creator metadata: no dynamic imports in tgcloud and valid
   const distHtml = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
   const rootHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
   const distCss = fs.readFileSync(path.resolve('dist/styles.css'), 'utf8');
+  const distApp = fs.readFileSync(path.resolve('dist/app.js'), 'utf8');
   assert.ok(distHtml.includes('./styles.css') && distHtml.includes('./app.js') && distHtml.includes('./icon.svg'));
   assert.ok(rootHtml.includes('./dist/styles.css') && rootHtml.includes('./dist/app.js') && rootHtml.includes('./dist/bot-avatar.jpg'));
-  assert.ok(distHtml.includes('<title>Bhagavad Gita'));
-  assert.equal(/desert sand/i.test(distHtml), false, 'Visible HTML must not brand itself as Desert Sand');
+  assert.ok(distHtml.includes('<title>Bhagavad Gita · Sacred Sanskrit Scriptures</title>'));
+  assert.ok(rootHtml.includes('<title>Bhagavad Gita · Sacred Sanskrit Scriptures</title>'));
   assert.ok(fs.existsSync(path.resolve('.nojekyll')));
-  assert.ok(distCss.includes('#3E2A1F') && distCss.includes('#D9A870') && distCss.includes('.ui-shine-btn') && distCss.includes('.ui-theme-switch'));
+  assert.ok(
+    distCss.includes('#0f0e0d') &&
+      distCss.includes('#d9945a') &&
+      distCss.includes('.glass-shell') &&
+      distCss.includes('.theme-switch') &&
+      distCss.includes('.kpi-grid')
+  );
+  assert.ok(distApp.includes('renderChapterDensityChart'));
 });
 
 test('live Vedic Scriptures API contract check across all 6 collections', async () => {
